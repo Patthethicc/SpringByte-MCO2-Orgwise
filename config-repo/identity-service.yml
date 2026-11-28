@@ -1,0 +1,25 @@
+# Served by the Config Server to identity-service (native profile).
+# Shared settings (JWT secret, Eureka URL, Resilience4J defaults) live in application.yml.
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${IDENTITY_DB_NAME:orgwise_identity}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${IDENTITY_DB_USER:identity_user}
+    password: ${IDENTITY_DB_PASSWORD:identity_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+orgwise:
+  identity:
+    # Only used on first start-up, when the officers table has no ADMIN account.
+    bootstrap:
+      enabled: ${IDENTITY_BOOTSTRAP_ENABLED:true}
+      username: ${IDENTITY_ADMIN_USERNAME:admin}
+      password: ${IDENTITY_ADMIN_PASSWORD:Admin@12345}
+      full-name: ${IDENTITY_ADMIN_FULL_NAME:System Administrator}
+      email: ${IDENTITY_ADMIN_EMAIL:admin@orgwise.local}

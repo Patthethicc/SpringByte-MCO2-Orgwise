@@ -1,0 +1,62 @@
+# identity-service - local defaults.
+# The Config Server (config-repo/identity-service.yml + config-repo/application.yml) overrides
+# these when it is reachable; the service still starts on these values if it is not.
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: identity-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${IDENTITY_DB_NAME:orgwise_identity}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${IDENTITY_DB_USER:identity_user}
+    password: ${IDENTITY_DB_PASSWORD:identity_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  # Base64-encoded HS256 secret shared by every service (served by the Config Server).
+  secret: ${JWT_SECRET:b3Jnd2lzZS1kZXYtb25seS1zZWNyZXQtY2hhbmdlLW1lLTMyYnl0ZXMhIQ==}
+  ttl: ${JWT_TTL:PT8H}
+  service-ttl: ${JWT_SERVICE_TTL:PT5M}
+
+orgwise:
+  identity:
+    # Creates the first admin only when the officers table has no active ADMIN.
+    bootstrap:
+      enabled: ${IDENTITY_BOOTSTRAP_ENABLED:true}
+      username: ${IDENTITY_ADMIN_USERNAME:admin}
+      password: ${IDENTITY_ADMIN_PASSWORD:Admin@12345}
+      full-name: ${IDENTITY_ADMIN_FULL_NAME:System Administrator}
+      email: ${IDENTITY_ADMIN_EMAIL:admin@orgwise.local}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

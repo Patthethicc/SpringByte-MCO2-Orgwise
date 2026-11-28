@@ -25,16 +25,18 @@
     <description>Orgwise microservices - reactor aggregator</description>
 
     <modules>
-        <!-- Add each module here once its pom.xml is filled in:
+        <!-- Add each module here once its pom.xml is filled in. orgwise-common must stay first:
+             every domain service depends on it. -->
         <module>orgwise-common</module>
         <module>config-server</module>
+        <module>identity-service</module>
+        <module>treasury-service</module>
+        <!-- Still placeholders, owned by the other members:
         <module>discovery-server</module>
         <module>api-gateway</module>
-        <module>identity-service</module>
         <module>event-service</module>
         <module>expense-service</module>
         <module>reporting-service</module>
         -->
-        <module>treasury-service</module>
     </modules>
 </project>

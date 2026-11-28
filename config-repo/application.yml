@@ -1,0 +1,59 @@
+# Shared settings served by the Config Server to every service (native profile).
+# Service-specific files (identity-service.yml, ...) override or add to these values.
+#
+# Keep this file free of datasource credentials: each service owns its own schema and user.
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  # Base64-encoded HS256 key, at least 32 bytes after decoding. Identity signs with it;
+  # every other service verifies with the same value.
+  secret: ${JWT_SECRET:b3Jnd2lzZS1kZXYtb25seS1zZWNyZXQtY2hhbmdlLW1lLTMyYnl0ZXMhIQ==}
+  # User-token lifetime and the shorter lifetime of service tokens minted by FeignAuthInterceptor.
+  ttl: ${JWT_TTL:PT8H}
+  service-ttl: ${JWT_SERVICE_TTL:PT5M}
+
+# Resilience4J defaults for every Feign call. With alphanumeric ids each Feign method gets its
+# own breaker and all of them inherit this config.
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        # A 4xx from a downstream service is a business answer, not an outage.
+        ignore-exceptions:
+          - feign.FeignException$FeignClientException
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 6s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

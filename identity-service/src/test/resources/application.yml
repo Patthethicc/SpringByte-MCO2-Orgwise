@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: identity-service
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:orgwise_identity;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+eureka:
+  client:
+    enabled: false
+
+jwt:
+  secret: dGVzdC1vbmx5LXNlY3JldC1mb3ItaWRlbnRpdHktc2VydmljZS10ZXN0cyEhIQ==
+  ttl: PT1H
+  service-ttl: PT5M
+
+orgwise:
+  identity:
+    bootstrap:
+      enabled: false
+      username: admin
+      password: Admin@12345
+      full-name: System Administrator
+      email: admin@orgwise.local
+
+logging:
+  level:
+    com.fintech.orgwise.identity: INFO
