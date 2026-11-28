@@ -35,6 +35,8 @@
         <module>expense-service</module>
         <module>reporting-service</module>
         -->
+        <module>discovery-server</module>
+        <module>event-service</module>
         <module>treasury-service</module>
     </modules>
 </project>

@@ -1,0 +1,21 @@
+@startuml inter-service-communication
+title Orgwise Feign calls, circuit breakers and fallbacks
+skinparam componentStyle rectangle
+component "Expense Service" as Expense
+component "Event Service" as Event
+component "Identity Service" as Identity
+component "Treasury Service" as Treasury
+component "Reporting Service" as Reporting
+Expense --> Event : GET event budget\nfail closed / 503
+Expense --> Identity : requester lookup\nidentity fallback per contract
+Event --> Expense : reserved amount + exists\nfail closed / 503
+Treasury --> Expense : snapshot / disburse / revert\nfail closed + compensate
+Reporting --> Expense : aggregates\nstale snapshot on failure
+Reporting --> Event : aggregates\nstale snapshot on failure
+Reporting --> Treasury : aggregates\nstale snapshot on failure
+note right of Event
+Every Feign call is expected to use a Resilience4J circuit breaker and explicit fallback.
+Writes and budget checks fail closed; reporting reads may use stale snapshots.
+Expense and Reporting details must be confirmed against their implementations at integration.
+end note
+@enduml
