@@ -31,12 +31,12 @@
         <module>config-server</module>
         <module>identity-service</module>
         <module>treasury-service</module>
+        <module>api-gateway</module>
+        <module>reporting-service</module>
         <!-- Still placeholders, owned by the other members:
         <module>discovery-server</module>
-        <module>api-gateway</module>
         <module>event-service</module>
         <module>expense-service</module>
-        <module>reporting-service</module>
         -->
     </modules>
 </project>
