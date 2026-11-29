@@ -30,13 +30,13 @@
         <module>orgwise-common</module>
         <module>config-server</module>
         <module>identity-service</module>
+        <module>expense-service</module>
         <module>treasury-service</module>
-        <module>api-gateway</module>
-        <module>reporting-service</module>
-        <!-- Still placeholders, owned by the other members:
+        <!-- Still placeholders (empty pom.xml breaks the build):
         <module>discovery-server</module>
         <module>event-service</module>
-        <module>expense-service</module>
+        <module>api-gateway</module>
+        <module>reporting-service</module>
         -->
     </modules>
 </project>

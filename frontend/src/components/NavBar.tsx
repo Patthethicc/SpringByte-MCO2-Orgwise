@@ -31,6 +31,16 @@ export default function NavBar() {
                 Officer Management
               </NavLink>
             )}
+            {hasRole('ASSOCIATE') && (
+              <NavLink to="/expenses" className={linkClass}>
+                My Expenses
+              </NavLink>
+            )}
+            {hasRole('FINANCE_HEAD', 'OPERATIONS_HEAD', 'PRESIDENT') && (
+              <NavLink to="/approvals" className={linkClass}>
+                Approval Queue
+              </NavLink>
+            )}
             {hasRole('FINANCE_HEAD', 'ADMIN') && (
               <NavLink to="/treasury" className={linkClass}>
                 Treasury
