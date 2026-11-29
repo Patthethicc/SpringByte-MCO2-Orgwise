@@ -21,8 +21,8 @@ Owner: Meg (expense-service). Change a contract here first, then in code.
 | `POST /api/v1/internal/expenses/{id}/revert-disburse` | FINANCE_HEAD, SERVICE | treasury |
 | `GET /api/v1/internal/expenses/reserved-amount?eventId=` | PRESIDENT, FINANCE_HEAD, SERVICE | event |
 | `GET /api/v1/internal/expenses/exists?eventId=` | PRESIDENT, FINANCE_HEAD, SERVICE | event |
-| `GET /api/v1/internal/expenses/aggregates` | FINANCE_HEAD, SERVICE | reporting |
-| `GET /api/v1/internal/expenses/aggregates/events/{eventId}` | FINANCE_HEAD, SERVICE | reporting |
+| `GET /api/v1/internal/expenses/aggregates` | FINANCE_HEAD, PRESIDENT, ADMIN, SERVICE | reporting |
+| `GET /api/v1/internal/expenses/aggregates/events/{eventId}` | FINANCE_HEAD, PRESIDENT, ADMIN, SERVICE | reporting |
 
 ### ExpenseSnapshot (get, list, disburse, revert)
 
@@ -132,3 +132,43 @@ Pages use `{ "content", "page", "size", "totalElements", "totalPages" }`.
 | `POST /api/v1/expenses/{id}/decision` `{ "approve": true, "comment": "" }` | FINANCE_HEAD, OPERATIONS_HEAD, PRESIDENT |
 
 For reviewers, `status` is ignored: they always get their current approval queue.
+
+## Sources for reporting-service
+
+Reporting forwards the officer's bearer token on each call. The single organization shares
+one set of figures across the FINANCE_HEAD, PRESIDENT and ADMIN roles.
+
+| Source | Call | Fields used by reporting |
+|---|---|---|
+| Event | `GET /api/v1/events?page=0&size=100` | Successful response envelope with a page of `id`, `name` and `plannedBudget` |
+| Event | `GET /api/v1/events/{id}` | Successful response envelope with the same event fields. An unknown ID returns 404. |
+| Expense | `GET /api/v1/internal/expenses/aggregates` | Raw `approved` and `disbursed` totals for the organization |
+| Expense | `GET /api/v1/internal/expenses/aggregates/events/{eventId}` | Raw `eventId`, `approved` and `disbursed` totals for one event |
+| Treasury | `GET /api/v1/internal/treasury/aggregate` | Raw `balance`, `currency`, `totalDisbursed` and `byEvent[]` rows with `eventId` and `totalDisbursed` |
+
+Reporting calls Event directly using its authenticated event API. The narrower internal Event
+budget API remains the one Expense uses. Reporting reads all event pages and joins by numeric
+event ID. Each event on the summary requires its own Expense aggregate call.
+
+In reports, `reservedAmount` and `totalReserved` are `approved - disbursed` from Expense. This
+measures approved amounts still unpaid. Expense's own `reserved` field measures broader event
+budget usage and can include drafts. The report's `disbursedAmount` and `totalDisbursed` come
+from Treasury's completed transfers. Organization amounts cover general expenses and transfers
+without event IDs. An event with no completed transfer or approved expense has zero in the
+corresponding column.
+
+### Public reporting responses
+
+Both report routes are read-only and accept FINANCE_HEAD, PRESIDENT and ADMIN. The outer JSON
+uses the common response envelope. The `data` payload is shaped as follows.
+
+| Endpoint | Data fields |
+|---|---|
+| `GET /api/v1/reports/summary` | `treasuryBalance`, `currency`, `totalPlannedBudget`, `totalDisbursed`, `totalReserved`, `events`, `generatedAt`, `stale`. Each event has `eventId`, `eventName`, `plannedBudget`, `disbursedAmount` and `reservedAmount`. |
+| `GET /api/v1/reports/events/{id}` | The five event fields above, plus `currency`, `generatedAt` and `stale`. |
+
+`generatedAt` records when Reporting assembled those figures. On a dependency outage or
+incomplete source payload, Reporting returns the latest complete saved report for the same route
+and event. It sets `stale: true` and preserves the original `generatedAt`. A first request with no
+matching history returns 503. Credential rejections retain 401 or 403, and a confirmed missing
+event retains 404. An unexpected source redirect or other 4xx becomes 502.

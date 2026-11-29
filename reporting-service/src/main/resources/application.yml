@@ -1,0 +1,72 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: reporting-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${REPORTING_DB_NAME:orgwise_reporting}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${REPORTING_DB_USER:reporting_user}
+    password: ${REPORTING_DB_PASSWORD:reporting_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 5000
+            follow-redirects: false
+      circuitbreaker:
+        enabled: true
+    circuitbreaker:
+      resilience4j:
+        # Keep the caller's servlet request available to the common Feign auth interceptor.
+        disable-thread-pool: true
+
+orgwise:
+  clients:
+    event-service:
+      url: ${EVENT_SERVICE_URL:}
+    expense-service:
+      url: ${EXPENSE_SERVICE_URL:}
+    treasury-service:
+      url: ${TREASURY_SERVICE_URL:}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+jwt:
+  secret: ${JWT_SECRET:b3Jnd2lzZS1kZXYtb25seS1zZWNyZXQtY2hhbmdlLW1lLTMyYnl0ZXMhIQ==}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exception-predicate: com.fintech.orgwise.reporting.client.UpstreamFailure
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
