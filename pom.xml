@@ -33,9 +33,9 @@
         <module>treasury-service</module>
         <module>api-gateway</module>
         <module>reporting-service</module>
-        <!-- Still placeholders, owned by the other members:
         <module>discovery-server</module>
         <module>event-service</module>
+        <!-- Still placeholders, owned by the other members:
         <module>expense-service</module>
         -->
     </modules>

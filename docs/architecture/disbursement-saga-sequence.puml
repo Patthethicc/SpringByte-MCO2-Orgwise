@@ -1,0 +1,37 @@
+@startuml disbursement-saga
+title Disbursement saga (treasury-service orchestrates)
+actor "Finance Head" as FH
+participant "API Gateway" as GW
+participant "treasury-service\nDisbursementSaga" as SAGA
+database "orgwise_treasury" as TDB
+participant "expense-service\ninternal API" as EXP
+FH -> GW : POST /api/v1/transfers {expenseId}\nBearer JWT
+GW -> SAGA : forward after JWT pre-check
+SAGA -> SAGA : require FINANCE_HEAD
+SAGA -> EXP : GET /api/v1/internal/expenses/{id}\nforward JWT / circuit breaker
+EXP --> SAGA : approved expense snapshot
+group Local transaction 1: reserve funds
+ SAGA -> TDB : lock account; check active transfer
+ SAGA -> TDB : debit balance; insert PENDING transfer (reference)
+end
+SAGA -> EXP : POST /{id}/disburse {transferReference, amount, ...}
+alt Expense disbursement succeeds
+ EXP --> SAGA : DISBURSED (idempotent reference)
+ group Local transaction 2: complete
+  SAGA -> TDB : transfer = COMPLETED
+ end
+ SAGA --> FH : 201 transfer
+else timeout, 5xx, circuit open or rejection
+ SAGA -> EXP : POST /{id}/revert-disburse {same reference}\nbest effort, idempotent
+ group Local transaction 3: compensate
+  SAGA -> TDB : lock account; refund; transfer = FAILED
+  SAGA -> TDB : set revertPending if remote revert unconfirmed
+ end
+ SAGA --> FH : 503 / 409 with failed reference
+end
+note over SAGA,TDB
+PendingTransferReconciler settles stale PENDING rows and retries
+FAILED rows whose expense revert is still pending. Remote calls do not
+run while the treasury account lock is held.
+end note
+@enduml
