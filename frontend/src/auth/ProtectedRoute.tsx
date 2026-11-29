@@ -11,7 +11,7 @@ import type { Role } from '../types';
 /** Props for {@link ProtectedRoute}. */
 export interface ProtectedRouteProps {
   /** Roles allowed to view the page; omit to allow every signed-in officer. */
-  roles?: Role[];
+  roles?: readonly Role[];
   children: ReactNode;
 }
 
@@ -30,7 +30,7 @@ export default function ProtectedRoute({ roles, children }: ProtectedRouteProps)
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
   }
 
   if (roles && roles.length > 0 && (!officer || !roles.includes(officer.role))) {

@@ -1,15 +1,21 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './auth/ProtectedRoute';
 import { useAuth } from './auth/AuthContext';
+import { REPORT_READ_ROLES, TREASURY_READ_ROLES } from './auth/routeRoles';
 import Layout from './components/Layout';
 import OfficerManagementPage from './pages/admin/OfficerManagementPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+import ReportsDashboardPage from './pages/reports/ReportsDashboardPage';
 import TransferHistoryPage from './pages/treasury/TransferHistoryPage';
 import TreasuryPage from './pages/treasury/TreasuryPage';
 import { ROLE_LABELS } from './types';
 
-/** Landing page shown after sign-in, with shortcuts appropriate to the officer's role. */
+/**
+ * Greets the signed-in officer and shows shortcuts for their role.
+ *
+ * @returns The protected home page.
+ */
 function HomePage() {
   const { officer, hasRole } = useAuth();
 
@@ -32,13 +38,26 @@ function HomePage() {
             <p className="mt-1 text-sm text-gray-600">Search officers, change roles and deactivate accounts.</p>
           </Link>
         )}
-        {hasRole('FINANCE_HEAD', 'ADMIN') && (
+        {hasRole(...TREASURY_READ_ROLES) && (
           <Link
             to="/treasury"
             className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-indigo-300"
           >
             <h2 className="font-semibold text-gray-900">Treasury</h2>
-            <p className="mt-1 text-sm text-gray-600">Review the balance and disburse approved expenses.</p>
+            <p className="mt-1 text-sm text-gray-600">
+              {hasRole('FINANCE_HEAD')
+                ? 'Review the balance and disburse approved expenses.'
+                : 'Review the balance and transfer ledger.'}
+            </p>
+          </Link>
+        )}
+        {hasRole(...REPORT_READ_ROLES) && (
+          <Link
+            to="/reports"
+            className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-indigo-300"
+          >
+            <h2 className="font-semibold text-gray-900">Finance reports</h2>
+            <p className="mt-1 text-sm text-gray-600">Review organization totals and spending by event.</p>
           </Link>
         )}
         <Link
@@ -53,8 +72,14 @@ function HomePage() {
   );
 }
 
-/** Route table for the SPA. */
+/**
+ * Registers public and protected SPA destinations with their access rules.
+ *
+ * @returns The application route tree inside the router and auth providers.
+ */
 export default function App() {
+  const { hasRole } = useAuth();
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -80,8 +105,16 @@ export default function App() {
         <Route
           path="/treasury"
           element={
-            <ProtectedRoute roles={['FINANCE_HEAD', 'ADMIN']}>
-              <TreasuryPage />
+            <ProtectedRoute roles={TREASURY_READ_ROLES}>
+              <TreasuryPage canDisburse={hasRole('FINANCE_HEAD')} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <ProtectedRoute roles={REPORT_READ_ROLES}>
+              <ReportsDashboardPage />
             </ProtectedRoute>
           }
         />
