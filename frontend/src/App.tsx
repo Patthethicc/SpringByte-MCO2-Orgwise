@@ -5,7 +5,11 @@ import { REPORT_READ_ROLES, TREASURY_READ_ROLES } from './auth/routeRoles';
 import Layout from './components/Layout';
 import OfficerManagementPage from './pages/admin/OfficerManagementPage';
 import LoginPage from './pages/auth/LoginPage';
+import ApprovalQueuePage from './pages/expenses/ApprovalQueuePage';
+import MyExpensesPage from './pages/expenses/MyExpensesPage';
 import RegisterPage from './pages/auth/RegisterPage';
+import EventsPage from './pages/events/EventsPage';
+import EventFormPage from './pages/events/EventFormPage';
 import ReportsDashboardPage from './pages/reports/ReportsDashboardPage';
 import TransferHistoryPage from './pages/treasury/TransferHistoryPage';
 import TreasuryPage from './pages/treasury/TreasuryPage';
@@ -60,6 +64,24 @@ function HomePage() {
             <p className="mt-1 text-sm text-gray-600">Review organization totals and spending by event.</p>
           </Link>
         )}
+        {hasRole('ASSOCIATE') && (
+          <Link
+            to="/expenses"
+            className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-indigo-300"
+          >
+            <h2 className="font-semibold text-gray-900">My Expenses</h2>
+            <p className="mt-1 text-sm text-gray-600">Draft requests, submit them and follow their approval.</p>
+          </Link>
+        )}
+        {hasRole('FINANCE_HEAD', 'OPERATIONS_HEAD', 'PRESIDENT') && (
+          <Link
+            to="/approvals"
+            className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-indigo-300"
+          >
+            <h2 className="font-semibold text-gray-900">Approval Queue</h2>
+            <p className="mt-1 text-sm text-gray-600">Approve or reject the requests waiting for you.</p>
+          </Link>
+        )}
         <Link
           to="/transfers/me"
           className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-indigo-300"
@@ -99,6 +121,25 @@ export default function App() {
           element={
             <ProtectedRoute roles={['ADMIN']}>
               <OfficerManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} />
+        <Route path="/events/new" element={<ProtectedRoute roles={['PRESIDENT', 'ADMIN']}><EventFormPage /></ProtectedRoute>} />
+        <Route path="/events/:id/edit" element={<ProtectedRoute roles={['PRESIDENT', 'ADMIN']}><EventFormPage /></ProtectedRoute>} />
+        <Route
+          path="/expenses"
+          element={
+            <ProtectedRoute roles={['ASSOCIATE']}>
+              <MyExpensesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/approvals"
+          element={
+            <ProtectedRoute roles={['FINANCE_HEAD', 'OPERATIONS_HEAD', 'PRESIDENT']}>
+              <ApprovalQueuePage />
             </ProtectedRoute>
           }
         />

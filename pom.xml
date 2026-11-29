@@ -35,8 +35,6 @@
         <module>reporting-service</module>
         <module>discovery-server</module>
         <module>event-service</module>
-        <!-- Still placeholders, owned by the other members:
         <module>expense-service</module>
-        -->
     </modules>
 </project>

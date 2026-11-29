@@ -1,0 +1,15 @@
+# Served by the Config Server to expense-service.
+# Shared settings (JWT secret, Eureka URL) belong in application.yml.
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${EXPENSE_DB_NAME:orgwise_expense}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${EXPENSE_DB_USER:expense_user}
+    password: ${EXPENSE_DB_PASSWORD:expense_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+orgwise:
+  expenses:
+    major-threshold: 5000.00
