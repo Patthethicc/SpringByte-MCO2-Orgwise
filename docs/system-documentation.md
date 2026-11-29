@@ -27,7 +27,7 @@ Eureka supplies service locations. Config Server serves config-repo. The API ent
 2. Sign in to the SPA as Finance Head. Open Treasury and compare the displayed amount with the Treasury API response. Sign in as an Associate to show personal transfer history.
 3. With the Event and Expense implementations online, have the President create an event, the Associate submit an expense, and the required officers approve it. Record the event and approved expense IDs before the payment demo.
 4. Read the organization and event reports. Pay the approved expense in the demo environment and refresh both reports. The treasury debit and the increase in completed disbursements for that event should equal the transfer amount.
-5. Save a complete summary and note its time. Stop Expense. Refresh Reports and compare the stale figures and time with the last complete read. With no matching history, the service should instead report that the data is unavailable. Try paying a second approved expense and verify that treasury does not debit the account.
+5. After the last dashboard refresh, use Postman’s “Save last complete report” request and note its time. Stop Expense before requesting another live summary. Refresh Reports and compare the stale figures and time with the last complete read. With no matching history, the service should instead report that the data is unavailable. Try paying a second approved expense and verify that treasury does not debit the account.
 6. Restart Expense and wait for discovery and the breaker to recover. Refresh Reports and verify that the fresh result replaces the saved view.
 
 The [Postman collection](../postman/orgwise-mco2.postman_collection.json) contains grouped requests and assertions. Use a fresh demo expense for each successful payment.
@@ -35,3 +35,12 @@ The [Postman collection](../postman/orgwise-mco2.postman_collection.json) contai
 ## Reporting consistency
 
 Organization reports page through events and fetch each event’s expense aggregate. Treasury determines the amount actually disbursed. Expense determines the approved unpaid amount from approved minus disbursed. The sources can change between calls, so explain the generation time and the distinction between reporting and transaction authorization in the defense.
+
+
+## Verification on November 29, 2026
+
+- The integrated Java services ran with the team Eureka and Config Server, all five domain applications, and a local MySQL instance.
+- A Finance Head signed into the SPA, viewed Treasury, and opened the finance dashboard. Native browser checks showed a fresh report and a saved report during the Expense outage.
+- The Postman gateway and payment folders passed 28 assertions. The Expense outage folder passed six assertions covering exact snapshot figures and time, a 503 payment response, and an unchanged balance.
+- MySQL upgraded the snapshot payload from TINYTEXT to LONGTEXT during startup. Multi-event summaries persisted and were readable during the outage.
+- The Compose configuration validated. Docker Desktop stopped responding after the local disk filled during the image build. A full container run and the group defense rehearsal remain open.
