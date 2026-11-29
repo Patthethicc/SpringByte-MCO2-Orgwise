@@ -19,7 +19,7 @@ flowchart LR
   Treasury -->|mark disbursed or compensate| Expenses
 ```
 
-Eureka supplies service locations. Config Server serves config-repo. The API entry point is /api/v1 on the gateway. Reporting reaches the other services through internal HTTP contracts and owns only its reporting schema. See the [endpoint table](../README.md#gateway-endpoints), [source contracts](internal-api-contracts.md) and [resilience policy](rfc/RFC-001-orgwise-decomposition.md).
+Eureka supplies service locations. Config Server serves config-repo. The API entry point is /api/v1 on the gateway. Reporting calls Event’s authenticated list and detail endpoints directly and reads internal aggregates from Expense and Treasury. It owns only its reporting schema. See the [endpoint table](../README.md#gateway-endpoints), [source contracts](internal-api-contracts.md) and [resilience policy](rfc/RFC-001-orgwise-decomposition.md).
 
 ## Defense walkthrough
 
@@ -32,6 +32,6 @@ Eureka supplies service locations. Config Server serves config-repo. The API ent
 
 The [Postman collection](../postman/orgwise-mco2.postman_collection.json) contains grouped requests and assertions. Use a fresh demo expense for each successful payment.
 
-## Integration dependencies
+## Reporting consistency
 
-The group repository currently has skeletons for Event, Expense and the Discovery Server. Rain and Meg own those implementations. Reporting's proposed Event and Expense aggregate shapes require confirmation against their services. A fixture can validate how Reporting handles an input. Final acceptance needs the same checks against the owners’ merged implementations.
+Organization reports page through events and fetch each event’s expense aggregate. Treasury determines the amount actually disbursed. Expense determines the approved unpaid amount from approved minus disbursed. The sources can change between calls, so explain the generation time and the distinction between reporting and transaction authorization in the defense.
