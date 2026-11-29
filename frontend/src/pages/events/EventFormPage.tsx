@@ -88,7 +88,7 @@ export default function EventFormPage() {
         </p>
       </header>
 
-      {event.isPending && <p>Loading event…</p>}
+      {edit && event.isPending && <p>Loading event…</p>}
       {event.isError && (
         <p role="alert">
           Could not load event. {describeEventError(event.error).message}
@@ -96,7 +96,6 @@ export default function EventFormPage() {
       )}
 
       <form
-        noValidate
         className="space-y-4 rounded-lg border bg-white p-6"
         onSubmit={submit}
         noValidate
@@ -188,7 +187,7 @@ export default function EventFormPage() {
         <div className="flex gap-3">
           <button
             className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50"
-            disabled={save.isPending || event.isPending}
+            disabled={save.isPending || (edit && event.isPending)}
           >
             {save.isPending ? 'Saving…' : edit ? 'Save changes' : 'Create event'}
           </button>
