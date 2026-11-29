@@ -41,8 +41,8 @@ class InternalExpenseControllerTest {
             "POST,/1/revert-disburse,FINANCE_HEAD,200", "POST,/1/revert-disburse,OPERATIONS_HEAD,403", "POST,/1/revert-disburse,NONE,401",
             "GET,/reserved-amount?eventId=3,PRESIDENT,200", "GET,/reserved-amount?eventId=3,SERVICE,200", "GET,/reserved-amount?eventId=3,ASSOCIATE,403",
             "GET,/exists?eventId=3,PRESIDENT,200", "GET,/exists?eventId=3,FINANCE_HEAD,200", "GET,/exists?eventId=3,ASSOCIATE,403",
-            "GET,/aggregates,FINANCE_HEAD,200", "GET,/aggregates,SERVICE,200", "GET,/aggregates,PRESIDENT,403",
-            "GET,/aggregates/events/3,FINANCE_HEAD,200", "GET,/aggregates/events/3,SERVICE,200", "GET,/aggregates/events/3,ASSOCIATE,403"})
+            "GET,/aggregates,FINANCE_HEAD,200", "GET,/aggregates,SERVICE,200", "GET,/aggregates,PRESIDENT,200", "GET,/aggregates,ADMIN,200", "GET,/aggregates,ASSOCIATE,403",
+            "GET,/aggregates/events/3,FINANCE_HEAD,200", "GET,/aggregates/events/3,SERVICE,200", "GET,/aggregates/events/3,PRESIDENT,200", "GET,/aggregates/events/3,ADMIN,200", "GET,/aggregates/events/3,ASSOCIATE,403"})
     void endpointsEnforceRoles(String method, String path, String role, int expected) throws Exception {
         var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request(
                 org.springframework.http.HttpMethod.valueOf(method), "/api/v1/internal/expenses" + path);

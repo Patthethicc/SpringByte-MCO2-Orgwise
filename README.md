@@ -19,7 +19,7 @@ Use JDK 17, the Maven wrapper, Node.js 22 and npm. Run from the repository root.
 (cd frontend && npm ci && npm test && npm run build)
 ```
 
-The reactor builds the implemented modules. Event, Expense and the team Discovery Server currently have empty module POMs on this branch. Their integration is required for the five-service demonstration. See the [system notes](docs/system-documentation.md) for verification scope and the [report contracts](docs/internal-api-contracts.md) for upstream inputs.
+The reactor includes all five services and the infrastructure modules. See the [system notes](docs/system-documentation.md) for verification scope and the [internal contracts](docs/internal-api-contracts.md) for upstream inputs.
 
 ## Run with Compose
 
@@ -31,7 +31,7 @@ docker compose config --quiet
 docker compose up -d mysql
 ```
 
-Once the three outstanding modules are integrated, run the full stack from the same directory.
+Run the full stack from the same directory.
 
 ```sh
 docker compose up --build -d

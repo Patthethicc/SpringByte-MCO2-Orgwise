@@ -18,6 +18,7 @@ import java.util.List;
 public class InternalExpenseController {
 
     private static final String MONEY = "hasAnyRole('FINANCE_HEAD','SERVICE')";
+    private static final String REPORT_READ = "hasAnyRole('ADMIN','PRESIDENT','FINANCE_HEAD','SERVICE')";
     private static final String EVENT_USAGE = "hasAnyRole('PRESIDENT','FINANCE_HEAD','SERVICE')";
 
     private final ExpenseQueryService queries;
@@ -101,7 +102,7 @@ public class InternalExpenseController {
 
     /** @return organization-wide totals */
     @GetMapping("/aggregates")
-    @PreAuthorize(MONEY)
+    @PreAuthorize(REPORT_READ)
     public ExpenseAggregateDTO aggregates() {
         return queries.totals();
     }
@@ -111,7 +112,7 @@ public class InternalExpenseController {
      * @return totals of one event
      */
     @GetMapping("/aggregates/events/{eventId}")
-    @PreAuthorize(MONEY)
+    @PreAuthorize(REPORT_READ)
     public EventExpenseAggregateDTO eventAggregates(@PathVariable Long eventId) {
         return queries.eventTotals(eventId);
     }

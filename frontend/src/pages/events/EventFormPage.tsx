@@ -96,6 +96,7 @@ export default function EventFormPage() {
       )}
 
       <form
+        noValidate
         className="space-y-4 rounded-lg border bg-white p-6"
         onSubmit={submit}
         noValidate
