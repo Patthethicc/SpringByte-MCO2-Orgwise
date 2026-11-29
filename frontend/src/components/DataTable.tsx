@@ -33,7 +33,7 @@ export default function DataTable<Row>({ caption, columns, rows, rowKey, emptyMe
         <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-600">
           <tr>
             {columns.map(({ header, align }) => (
-              <th key={header} scope="col" className={`px-5 py-3 ${align === 'right' ? 'text-right' : 'text-left'}`}>
+              <th key={header} scope="col" className={`px-3 py-3 sm:px-5 ${align === 'right' ? 'text-right' : 'text-left'}`}>
                 {header}
               </th>
             ))}
@@ -43,7 +43,7 @@ export default function DataTable<Row>({ caption, columns, rows, rowKey, emptyMe
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map(({ header, align, render }) => (
-                <td key={header} className={`px-5 py-4 ${align === 'right' ? 'text-right' : ''}`}>
+                <td key={header} className={`px-3 py-4 sm:px-5 ${align === 'right' ? 'text-right' : ''}`}>
                   {render(row)}
                 </td>
               ))}

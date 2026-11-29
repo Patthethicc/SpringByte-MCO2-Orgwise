@@ -39,8 +39,10 @@ Organization reports page through events and fetch each event’s expense aggreg
 
 ## Verification on November 29, 2026
 
+- Maven verify passed all 668 backend tests. The frontend passed 163 tests and compiled a production build.
+
 - The integrated Java services ran with the team Eureka and Config Server, all five domain applications, and a local MySQL instance.
-- A Finance Head signed into the SPA, viewed Treasury, and opened the finance dashboard. Native browser checks showed a fresh report and a saved report during the Expense outage.
+- A Finance Head signed into the SPA, viewed Treasury, and opened the finance dashboard. Browser checks showed a fresh report, a saved report during the Expense outage and recovery on a 390 px viewport.
 - The Postman gateway and payment folders passed 28 assertions. The Expense outage folder passed six assertions covering exact snapshot figures and time, a 503 payment response, and an unchanged balance.
 - MySQL upgraded the snapshot payload from TINYTEXT to LONGTEXT during startup. Multi-event summaries persisted and were readable during the outage.
 - The Compose configuration validated. Docker Desktop stopped responding after the local disk filled during the image build. A full container run and the group defense rehearsal remain open.
