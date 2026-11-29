@@ -1,0 +1,21 @@
+spring:
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances: {}
+    loadbalancer:
+      cache:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+jwt:
+  secret: dGVzdC1vbmx5LW9yZ3dpc2UtZ2F0ZXdheS1zZWNyZXQtMzItYnl0ZXM=
+
+orgwise:
+  gateway:
+    cors:
+      allowed-origins: http://localhost:3000,http://localhost:5173
