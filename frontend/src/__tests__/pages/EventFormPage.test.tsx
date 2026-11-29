@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import EventFormPage from '../../pages/events/EventFormPage';
-import * as api from '../../api/eventApi';
 
 vi.mock('../../api/eventApi', async () => {
   const actual = await vi.importActual<typeof import('../../api/eventApi')>(
