@@ -1,0 +1,51 @@
+<mxfile host="app.diagrams.net" modified="2026-11-29T00:00:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="flow" name="Gateway Request Flow">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="spa" value="React frontend&#xa;Bearer JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="150" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gateway" value="API Gateway :8080&#xa;Validate JWT&#xa;Block /api/v1/internal/**" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="280" y="210" width="210" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eureka" value="Eureka Server :8761&#xa;Resolve service name" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="70" width="190" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="service" value="Target microservice&#xa;Validate JWT again&#xa;Enforce role / business rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="790" y="230" width="190" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="req" value="HTTPS request + JWT" style="endArrow=block;html=1;rounded=0;" edge="1" parent="1" source="spa" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lookup" value="lb://service-name" style="endArrow=block;html=1;dashed=1;rounded=0;" edge="1" parent="1" source="gateway" target="eureka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dispatch" value="forward to resolved instance" style="endArrow=block;html=1;rounded=0;" edge="1" parent="1" source="gateway" target="service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="blocked" value="403 / blocked at edge" style="endArrow=block;html=1;dashed=1;strokeColor=#b85450;fontColor=#b85450;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="gateway" target="spa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="385" y="420" />
+              <mxPoint x="115" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="note" value="External request to /api/v1/internal/** is rejected before service routing. Internal Feign calls stay on the service network and carry a caller/service JWT." style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=10;spacingRight=10;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="320" y="500" width="430" height="85" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

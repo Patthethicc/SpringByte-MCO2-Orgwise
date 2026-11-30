@@ -27,18 +27,23 @@ type Feedback =
   | { kind: 'error'; info: TreasuryErrorInfo };
 
 /**
- * Finance Head treasury page: current balance, approved expenses with a "Disburse" action
- * (runs the disbursement saga), and the recent ledger. Shows clear messages for 503
- * (service down, no money moved), 409/422 (rule violations) and compensated sagas.
+ * Shows the current balance and recent ledger. Finance Heads can also list approved
+ * expenses and run the disbursement saga.
+ * @param props.canDisburse whether the signed-in officer can list and pay approved expenses
+ * @returns The treasury balance and ledger, with payment controls for Finance Heads.
  */
-export default function TreasuryPage() {
+export default function TreasuryPage({ canDisburse = true }: { canDisburse?: boolean }) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<DisbursableExpense | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [ledgerPage, setLedgerPage] = useState(0);
 
   const account = useQuery({ queryKey: treasuryKeys.account, queryFn: getTreasury });
-  const disbursable = useQuery({ queryKey: treasuryKeys.disbursable, queryFn: getDisbursableExpenses });
+  const disbursable = useQuery({
+    queryKey: treasuryKeys.disbursable,
+    queryFn: getDisbursableExpenses,
+    enabled: canDisburse,
+  });
   const ledger = useQuery({
     queryKey: treasuryKeys.ledger(ledgerPage),
     queryFn: () => getTransfers({ page: ledgerPage, size: LEDGER_PAGE_SIZE }),
@@ -61,7 +66,9 @@ export default function TreasuryPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-gray-900">Treasury</h1>
-        <p className="text-sm text-gray-600">Disburse approved expenses and review the transfer ledger.</p>
+        <p className="text-sm text-gray-600">
+          {canDisburse ? 'Disburse approved expenses and review the transfer ledger.' : 'Review the balance and transfer ledger.'}
+        </p>
       </header>
 
       <section aria-labelledby="balance-heading" className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
@@ -106,6 +113,7 @@ export default function TreasuryPage() {
         </div>
       )}
 
+      {canDisburse && (
       <section aria-labelledby="approved-heading" className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
         <h2 id="approved-heading" className="mb-3 text-lg font-semibold text-gray-900">
           Approved expenses awaiting disbursement
@@ -165,8 +173,9 @@ export default function TreasuryPage() {
           </div>
         )}
       </section>
+      )}
 
-      {confirming && (
+      {canDisburse && confirming && (
         <div role="dialog" aria-modal="true" aria-labelledby="confirm-heading"
              className="rounded-lg border border-indigo-300 bg-indigo-50 p-4">
           <h3 id="confirm-heading" className="font-semibold text-indigo-900">Confirm disbursement</h3>

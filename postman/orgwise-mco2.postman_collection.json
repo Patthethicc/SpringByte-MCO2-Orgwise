@@ -1,0 +1,725 @@
+{
+  "info": {
+    "name": "Orgwise MCO2",
+    "description": "Run folders separately. Folders 03–04 require cooperating Event and Expense services. Use disposable accounts and demo funds.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · Fresh demo accounts",
+      "description": "Run once on a fresh local database. Set the local credentials in the environment first.",
+      "item": [
+        {
+          "name": "Sign in as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const account = pm.response.json().data;",
+                  "  pm.test(\"Signed token\", () => pm.expect(account.token).to.be.a(\"string\").and.not.empty);",
+                  "  pm.environment.set(\"adminToken\", account.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create finance demo officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/officers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{financeUsername}}\",\n  \"password\": \"{{financePassword}}\",\n  \"fullName\": \"Orgwise demo finance\",\n  \"email\": \"{{financeUsername}}@example.test\",\n  \"role\": \"FINANCE_HEAD\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create associate demo officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/officers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{associateUsername}}\",\n  \"password\": \"{{associatePassword}}\",\n  \"fullName\": \"Orgwise demo associate\",\n  \"email\": \"{{associateUsername}}@example.test\",\n  \"role\": \"ASSOCIATE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Gateway and identity",
+      "description": "Repeatable against implemented services with demo officers created.",
+      "item": [
+        {
+          "name": "Sign in as finance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{financeUsername}}\",\n  \"password\": \"{{financePassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const account = pm.response.json().data;",
+                  "  pm.test(\"Signed token\", () => pm.expect(account.token).to.be.a(\"string\").and.not.empty);",
+                  "  pm.environment.set(\"financeToken\", account.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as associate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{associateUsername}}\",\n  \"password\": \"{{associatePassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const account = pm.response.json().data;",
+                  "  pm.test(\"Signed token\", () => pm.expect(account.token).to.be.a(\"string\").and.not.empty);",
+                  "  pm.environment.set(\"associateToken\", account.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read signed-in profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject anonymous treasury read",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Block internal aggregate",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/internal/treasury/aggregate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject associate treasury read",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{associateToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read treasury balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const balance = pm.response.json().data.balance;",
+                  "pm.test(\"Balance is numeric\", () => pm.expect(balance).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read my transfer history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{associateToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Reports and payment",
+      "description": "Requires healthy Event and Expense implementations. In the group UI create an event and approve a demo expense. Set eventId and expenseId. Run once per payment; this folder moves demo funds.",
+      "item": [
+        {
+          "name": "Read fresh summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fresh report\", () => pm.expect(pm.response.json().data.stale).to.equal(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read event report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/events/{{eventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const event = pm.response.json().data;",
+                  "pm.test(\"Correct event\", () => pm.expect(event.eventId).to.equal(Number(pm.environment.get(\"eventId\"))));",
+                  "pm.environment.set(\"eventPaidBefore\", event.disbursedAmount);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read approved expenses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury/disbursable"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record balance before payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const balance = pm.response.json().data.balance;",
+                  "pm.environment.set(\"balanceBefore\", balance);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disburse selected approved expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"expenseId\": {{expenseId}} }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const transfer = pm.response.json().data;",
+                  "pm.test(\"Payment completed\", () => pm.expect(transfer.status).to.equal(\"COMPLETED\"));",
+                  "pm.environment.set(\"reference\", transfer.reference);",
+                  "pm.environment.set(\"paidAmount\", transfer.amount);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read ledger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers?page=0&size=10&status=COMPLETED"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read payment by reference",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers/{{reference}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify treasury debit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const balance = pm.response.json().data.balance;",
+                  "pm.test(\"Decrease equals transfer amount in centavos\", () => {",
+                  "  const before = Math.round(Number(pm.environment.get(\"balanceBefore\")) * 100);",
+                  "  const paid = Math.round(Number(pm.environment.get(\"paidAmount\")) * 100);",
+                  "  pm.expect(Math.round(balance * 100)).to.equal(before - paid);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify event disbursements after payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/events/{{eventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const event = pm.response.json().data;",
+                  "pm.test(\"Correct event\", () => pm.expect(event.eventId).to.equal(Number(pm.environment.get(\"eventId\"))));",
+                  "pm.test(\"Event paid total increased by the transfer in centavos\", () => {",
+                  "  const before = Math.round(Number(pm.environment.get(\"eventPaidBefore\")) * 100);",
+                  "  const paid = Math.round(Number(pm.environment.get(\"paidAmount\")) * 100);",
+                  "  pm.expect(Math.round(event.disbursedAmount * 100)).to.equal(before + paid);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save last complete report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const report = pm.response.json().data;",
+                  "pm.test(\"Fresh report\", () => pm.expect(report.stale).to.equal(false));",
+                  "pm.environment.set(\"freshReport\", JSON.stringify(report));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Expense outage",
+      "description": "After folder 03, stop Expense. Set unpaidExpenseId to a different approved, unpaid demo expense. After testing, restart Expense and run the fresh-summary request again.",
+      "item": [
+        {
+          "name": "Read saved summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const report = pm.response.json().data;",
+                  "const previous = JSON.parse(pm.environment.get(\"freshReport\"));",
+                  "pm.test(\"Same figures and timestamp, marked stale\", () => {",
+                  "  pm.expect(report.stale).to.equal(true);",
+                  "  pm.expect({...report, stale: false}).to.deep.equal(previous);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record balance during outage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const balance = pm.response.json().data.balance;",
+                  "pm.environment.set(\"outageBalance\", balance);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payment unavailable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"expenseId\": {{unpaidExpenseId}} }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm no funds moved",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/treasury"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const balance = pm.response.json().data.balance;",
+                  "pm.test(\"Balance unchanged\", () => pm.expect(balance).to.equal(Number(pm.environment.get(\"outageBalance\"))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

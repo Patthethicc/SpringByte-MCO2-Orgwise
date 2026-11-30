@@ -1,0 +1,5 @@
+orgwise:
+  test:
+    shared: shared-value
+jwt:
+  secret: dGVzdC1vbmx5LXNlY3JldC1mb3ItY29uZmlnLXNlcnZlci10ZXN0cyEhIQ==

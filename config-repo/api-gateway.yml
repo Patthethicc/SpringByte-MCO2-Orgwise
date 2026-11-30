@@ -1,0 +1,16 @@
+# Gateway policies served by the native Config Server. Shared JWT and Eureka
+# settings come from config-repo/application.yml.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              # Only the explicit service API and OpenAPI routes are public.
+              enabled: false
+
+orgwise:
+  gateway:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}

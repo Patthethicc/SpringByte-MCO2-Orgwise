@@ -15,8 +15,8 @@ RUN --mount=type=cache,target=/root/.m2 \
  && cp "$(ls treasury-service/target/*.jar | grep -vE '(original|plain|sources|javadoc)' | head -n 1)" /workspace/app.jar
 
 # ---- Stage 2: slim runtime image -------------------------------------------------------
-FROM eclipse-temurin:17-jre-alpine
-RUN addgroup -S orgwise && adduser -S -G orgwise orgwise
+FROM eclipse-temurin:17-jre-jammy
+RUN groupadd --system orgwise && useradd --system --gid orgwise orgwise
 WORKDIR /app
 COPY --from=build /workspace/app.jar /app/app.jar
 USER orgwise
