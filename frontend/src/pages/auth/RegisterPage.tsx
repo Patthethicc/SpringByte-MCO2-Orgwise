@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { describeApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import AuthShell from '../../components/AuthShell';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
@@ -72,121 +73,123 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto mt-12 max-w-lg rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-gray-900">Create an account</h1>
-      <p className="mt-1 text-sm text-gray-600">
-        New accounts start with the Associate role. An administrator can change it later.
-      </p>
+    <AuthShell>
+      <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-[0_18px_40px_rgba(71,60,51,0.10)]">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Create an account</h1>
+        <p className="mt-1 text-sm text-gray-600">
+          New accounts start with the Associate role. An administrator can change it later.
+        </p>
 
-      {formError && (
-        <div role="alert" className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          {formError}
-        </div>
-      )}
+        {formError && (
+          <div role="alert" className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+            {formError}
+          </div>
+        )}
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
-        <div>
-          <label htmlFor="username" className="block text-sm font-medium text-gray-700">
-            Username
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.username)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-          {fieldErrors.username && <p className="mt-1 text-sm text-red-700">{fieldErrors.username}</p>}
-        </div>
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+          <div>
+            <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+              Username
+            </label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.username)}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/40"
+            />
+            {fieldErrors.username && <p className="mt-1 text-sm text-red-700">{fieldErrors.username}</p>}
+          </div>
 
-        <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
-            Full name
-          </label>
-          <input
-            id="fullName"
-            name="fullName"
-            type="text"
-            autoComplete="name"
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.fullName)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-          {fieldErrors.fullName && <p className="mt-1 text-sm text-red-700">{fieldErrors.fullName}</p>}
-        </div>
+          <div>
+            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
+              Full name
+            </label>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.fullName)}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/40"
+            />
+            {fieldErrors.fullName && <p className="mt-1 text-sm text-red-700">{fieldErrors.fullName}</p>}
+          </div>
 
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.email)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-          {fieldErrors.email && <p className="mt-1 text-sm text-red-700">{fieldErrors.email}</p>}
-        </div>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.email)}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/40"
+            />
+            {fieldErrors.email && <p className="mt-1 text-sm text-red-700">{fieldErrors.email}</p>}
+          </div>
 
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.password)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-          {fieldErrors.password && <p className="mt-1 text-sm text-red-700">{fieldErrors.password}</p>}
-        </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.password)}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/40"
+            />
+            {fieldErrors.password && <p className="mt-1 text-sm text-red-700">{fieldErrors.password}</p>}
+          </div>
 
-        <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-            Confirm password
-          </label>
-          <input
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.confirmPassword)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-          {fieldErrors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-700">{fieldErrors.confirmPassword}</p>
-          )}
-        </div>
+          <div>
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+              Confirm password
+            </label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.confirmPassword)}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/40"
+            />
+            {fieldErrors.confirmPassword && (
+              <p className="mt-1 text-sm text-red-700">{fieldErrors.confirmPassword}</p>
+            )}
+          </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="btn-primary w-full"
-        >
-          {submitting ? 'Creating account…' : 'Create account'}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn-primary w-full"
+          >
+            {submitting ? 'Creating account…' : 'Create account'}
+          </button>
+        </form>
 
-      <p className="mt-4 text-sm text-gray-600">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-indigo-700 hover:underline">
-          Sign in
-        </Link>
-      </p>
-    </div>
+        <p className="mt-4 text-sm text-gray-600">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-indigo-700 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
   );
 }
