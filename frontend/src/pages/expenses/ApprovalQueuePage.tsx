@@ -30,9 +30,9 @@ function QueueItem({ expense }: { expense: Expense }) {
       {decision.isError && <p role="alert" className="text-sm text-red-700">{describeExpenseError(decision.error)}</p>}
       <div className="flex gap-2">
         <button type="button" disabled={decision.isPending} onClick={() => decision.mutate(true)}
-          className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50">Approve</button>
+          className="btn-primary">Approve</button>
         <button type="button" disabled={decision.isPending} onClick={() => decision.mutate(false)}
-          className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50">Reject</button>
+          className="btn-danger">Reject</button>
       </div>
     </li>
   );

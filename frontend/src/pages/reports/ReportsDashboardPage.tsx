@@ -32,9 +32,9 @@ function EventBudgetBar({ event, currency }: { event: EventFinancialSummary; cur
         <p className="text-sm text-gray-600">No budget allocated</p>
       ) : (
         <>
-          <div aria-hidden="true" className="h-2 rounded-full bg-indigo-100">
+          <div aria-hidden="true" className="h-2 rounded-full bg-gray-100">
             <div
-              className={`h-full rounded-full ${share > 100 ? 'bg-amber-700' : 'bg-indigo-700'}`}
+              className={`h-full rounded-full ${share > 100 ? 'bg-brand-orange' : 'bg-brand-green'}`}
               style={{ width: `${Math.min(share, 100)}%` }}
             />
           </div>
@@ -108,9 +108,9 @@ export default function ReportsDashboardPage() {
               Organization overview
             </h2>
             <dl className="grid grid-cols-2 gap-px bg-gray-200 md:grid-cols-[1.35fr_1fr_1fr_1fr]">
-              <div className="min-w-0 bg-indigo-950 px-5 py-5 text-white sm:px-6">
-                <dt className="text-sm font-medium text-indigo-100">Treasury balance</dt>
-                <dd className="mt-2 break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+              <div className="min-w-0 bg-brand-brown px-5 py-5 text-brand-yellow sm:px-6">
+                <dt className="text-sm font-medium text-brand-cream">Treasury balance</dt>
+                <dd className="mt-2 break-words text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
                   {formatMoney(summary.treasuryBalance, summary.currency)}
                 </dd>
               </div>

@@ -4,7 +4,7 @@ import { REPORT_READ_ROLES, TREASURY_READ_ROLES } from '../auth/routeRoles';
 import { ROLE_LABELS } from '../types';
 
 const focusClass =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow';
 
 /**
  * Gives the current route a persistent highlight and keeps keyboard focus visible.
@@ -13,8 +13,8 @@ const focusClass =
  * @returns Tailwind classes for a navigation link.
  */
 function linkClass({ isActive }: { isActive: boolean }): string {
-  return `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium motion-safe:transition-colors ${focusClass} ${
-    isActive ? 'bg-indigo-50 text-indigo-800' : 'text-gray-700 hover:bg-gray-100'
+  return `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium motion-safe:transition-colors ${focusClass} ${
+    isActive ? 'bg-brand-green font-semibold text-brand-brown' : 'text-brand-cream hover:bg-white/10'
   }`;
 }
 
@@ -34,7 +34,7 @@ export default function NavBar() {
   };
 
   return (
-    <header className="border-b border-gray-200 bg-white">
+    <header className="bg-brand-brown">
       <nav
         aria-label="Main"
         className="mx-auto grid max-w-6xl grid-cols-1 gap-x-5 gap-y-1 px-4 py-2 sm:px-6 lg:flex lg:items-center lg:justify-between"
@@ -42,8 +42,9 @@ export default function NavBar() {
         <div className="flex min-w-0 items-center justify-between gap-3">
           <Link
             to="/"
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-sm text-xl font-bold tracking-tight text-indigo-950 ${focusClass}`}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-sm text-2xl font-bold tracking-tight text-brand-yellow ${focusClass}`}
           >
+            <img src="/favicon.svg" alt="" width="34" height="34" className="h-[34px] w-[34px]" />
             Orgwise
           </Link>
         </div>
@@ -79,15 +80,15 @@ export default function NavBar() {
                 My Transfers
               </NavLink>
             </div>
-            <div className="flex min-w-0 items-center justify-between gap-3 border-t border-gray-100 pt-1 lg:border-t-0 lg:pt-0">
+            <div className="flex min-w-0 items-center justify-between gap-3 border-t border-white/15 pt-1 lg:border-t-0 lg:pt-0">
               <div className="min-w-0 break-words text-sm leading-snug">
-                <p className="font-medium text-gray-900">{officer.fullName}</p>
-                <p className="text-gray-600">{ROLE_LABELS[officer.role]}</p>
+                <p className="font-semibold text-brand-cream">{officer.fullName}</p>
+                <p className="text-brand-yellow">{ROLE_LABELS[officer.role]}</p>
               </div>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className={`min-h-11 shrink-0 rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 motion-safe:transition-colors ${focusClass}`}
+                className={`min-h-11 shrink-0 rounded-full border border-brand-cream/40 px-4 text-sm font-medium text-brand-cream hover:bg-white/10 motion-safe:transition-colors ${focusClass}`}
               >
                 Sign out
               </button>

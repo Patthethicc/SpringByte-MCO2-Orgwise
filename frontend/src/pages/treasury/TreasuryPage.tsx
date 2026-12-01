@@ -154,7 +154,7 @@ export default function TreasuryPage({ canDisburse = true }: { canDisburse?: boo
                       <td className="px-3 py-2 text-right">
                         <button
                           type="button"
-                          className="rounded bg-indigo-600 px-3 py-1 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                          className="btn-primary px-3 py-1"
                           disabled={disburse.isPending || insufficient}
                           title={insufficient ? 'Treasury balance is too low' : undefined}
                           onClick={() => {
@@ -186,7 +186,7 @@ export default function TreasuryPage({ canDisburse = true }: { canDisburse?: boo
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              className="rounded bg-indigo-600 px-3 py-1 text-white disabled:bg-gray-300"
+              className="btn-primary px-3 py-1"
               disabled={disburse.isPending}
               onClick={() => disburse.mutate(confirming)}
             >

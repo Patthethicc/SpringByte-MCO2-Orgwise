@@ -186,7 +186,7 @@ export default function EventFormPage() {
 
         <div className="flex gap-3">
           <button
-            className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50"
+            className="btn-primary"
             disabled={save.isPending || (edit && event.isPending)}
           >
             {save.isPending ? 'Saving…' : edit ? 'Save changes' : 'Create event'}

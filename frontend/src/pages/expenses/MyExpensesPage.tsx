@@ -38,7 +38,7 @@ export default function MyExpensesPage() {
           <h1 className="text-2xl font-bold text-gray-900">My expenses</h1>
           <p className="text-sm text-gray-600">Draft requests and track their approval.</p>
         </div>
-        <button type="button" onClick={() => setEditing('new')} className="rounded bg-blue-600 px-4 py-2 text-white">
+        <button type="button" onClick={() => setEditing('new')} className="btn-primary">
           New expense
         </button>
       </header>

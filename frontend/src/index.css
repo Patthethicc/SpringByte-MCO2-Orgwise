@@ -1,3 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-brand-cream font-sans text-brand-brown;
+  }
+}
+
+@layer components {
+  /* Primary action: yellow with brown text (Approve, Submit, Save, Create). */
+  .btn-primary {
+    @apply rounded-xl bg-brand-yellow px-4 py-2 font-semibold text-brand-brown shadow-sm hover:bg-brand-yellow-hover disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600 disabled:shadow-none;
+  }
+
+  /* Destructive action: white with an orange border (Reject, Deactivate). */
+  .btn-danger {
+    @apply rounded-xl border-2 border-brand-orange bg-white px-4 py-2 font-semibold text-brand-brown hover:bg-red-50 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-600;
+  }
+}

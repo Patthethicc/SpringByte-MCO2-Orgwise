@@ -80,7 +80,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+          className="btn-primary w-full"
         >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>

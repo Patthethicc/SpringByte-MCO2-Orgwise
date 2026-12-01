@@ -174,7 +174,7 @@ export default function OfficerManagementPage() {
 
         <button
           type="submit"
-          className="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
+          className="btn-primary"
         >
           Apply filters
         </button>
@@ -322,7 +322,7 @@ export default function OfficerManagementPage() {
               type="button"
               disabled={statusMutation.isPending}
               onClick={() => statusMutation.mutate({ id: pendingDeactivate.id, active: false })}
-              className="rounded bg-red-700 px-3 py-1 text-white hover:bg-red-800 disabled:bg-gray-300"
+              className="btn-danger px-3 py-1"
             >
               {statusMutation.isPending ? 'Deactivating…' : 'Confirm deactivate'}
             </button>

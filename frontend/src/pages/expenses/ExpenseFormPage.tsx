@@ -79,7 +79,7 @@ export default function ExpenseFormPage({ expense, onDone, onCancel }: {
       )}
       {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={save.isPending} className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50">
+        <button type="submit" disabled={save.isPending} className="btn-primary">
           {save.isPending ? 'Saving…' : 'Save draft'}
         </button>
         <button type="button" onClick={onCancel} className="rounded border px-4 py-2">Cancel</button>

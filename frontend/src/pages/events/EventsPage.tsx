@@ -36,7 +36,7 @@ export default function EventsPage() {
           <h1 className="text-2xl font-bold">Events</h1>
           <p className="text-sm text-gray-600">Events and their planned spending caps.</p>
         </div>
-        <Link className="rounded bg-blue-700 px-4 py-2 text-white" to="/events/new">
+        <Link className="btn-primary" to="/events/new">
           Create event
         </Link>
       </header>
