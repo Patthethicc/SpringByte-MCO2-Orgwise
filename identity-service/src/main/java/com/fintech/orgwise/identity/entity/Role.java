@@ -1,23 +1,26 @@
 package com.fintech.orgwise.identity.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.util.Locale;
 
 /**
  * The roles an officer can hold. The same names appear in the JWT {@code role} claim and in the
  * {@code @PreAuthorize} rules of every service.
  */
+@Schema(description = "Role an officer can hold")
 public enum Role {
 
     /** Manages officer accounts and can see every report. */
-    ADMIN,
+    @Schema(description = "Manages officer accounts and can see every report") ADMIN,
     /** Owns events and the planned budget. */
-    PRESIDENT,
+    @Schema(description = "Owns events and the planned budget") PRESIDENT,
     /** Releases money from the treasury. */
-    FINANCE_HEAD,
+    @Schema(description = "Releases money from the treasury") FINANCE_HEAD,
     /** First approval stage. */
-    OPERATIONS_HEAD,
+    @Schema(description = "First approval stage") OPERATIONS_HEAD,
     /** Drafts and submits expense requests. */
-    ASSOCIATE;
+    @Schema(description = "Drafts and submits expense requests") ASSOCIATE;
 
     /**
      * Parses a role name case-insensitively, accepting an optional {@code ROLE_} prefix.

@@ -1,6 +1,7 @@
 package com.fintech.orgwise.identity.controller;
 
 import com.fintech.orgwise.common.dto.ApiResponseDTO;
+import com.fintech.orgwise.common.exception.ErrorResponseDTO;
 import com.fintech.orgwise.common.security.CurrentOfficer;
 import com.fintech.orgwise.identity.dto.LoginRequestDTO;
 import com.fintech.orgwise.identity.dto.LoginResponseDTO;
@@ -8,6 +9,10 @@ import com.fintech.orgwise.identity.dto.OfficerDTO;
 import com.fintech.orgwise.identity.dto.RegisterRequestDTO;
 import com.fintech.orgwise.identity.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,6 +27,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Authentication", description = "Login, registration and current officer")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Invalid request or validation failure",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Invalid credentials or missing bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "403", description = "Account is inactive",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Officer not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "409", description = "Username or email already exists",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class AuthController {
 
     private final AuthService authService;

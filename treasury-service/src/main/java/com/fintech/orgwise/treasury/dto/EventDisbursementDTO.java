@@ -1,5 +1,7 @@
 package com.fintech.orgwise.treasury.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 
 /**
@@ -9,5 +11,9 @@ import java.math.BigDecimal;
  * @param totalDisbursed sum of completed transfers
  * @param transferCount number of completed transfers
  */
-public record EventDisbursementDTO(Long eventId, BigDecimal totalDisbursed, long transferCount) {
+@Schema(description = "Completed disbursements for one event")
+public record EventDisbursementDTO(
+        @Schema(description = "Event ID in event-service", example = "42") Long eventId,
+        @Schema(description = "Sum of completed transfers", example = "9000.00") BigDecimal totalDisbursed,
+        @Schema(description = "Number of completed transfers", example = "3") long transferCount) {
 }

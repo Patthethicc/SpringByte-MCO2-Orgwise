@@ -21,6 +21,7 @@
         <java.version>17</java.version>
         <spring-cloud.version>2025.1.5</spring-cloud.version>
         <jjwt.version>0.11.5</jjwt.version>
+        <swagger-annotations.version>2.2.47</swagger-annotations.version>
         <jacoco.version>0.8.14</jacoco.version>
         <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
     </properties>
@@ -67,6 +68,13 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
             <optional>true</optional>
+        </dependency>
+
+        <!-- OpenAPI annotations on the shared DTOs, matching the version springdoc brings in. -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <version>${swagger-annotations.version}</version>
         </dependency>
 
         <!-- JWT: the same library/version as the MCO1 monolith. -->

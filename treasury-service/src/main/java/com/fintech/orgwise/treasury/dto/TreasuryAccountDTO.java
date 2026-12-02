@@ -1,6 +1,7 @@
 package com.fintech.orgwise.treasury.dto;
 
 import com.fintech.orgwise.treasury.entity.TreasuryAccount;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -14,7 +15,13 @@ import java.time.Instant;
  * @param currency  ISO-4217 code
  * @param updatedAt last change
  */
-public record TreasuryAccountDTO(Long id, String name, BigDecimal balance, String currency, Instant updatedAt) {
+@Schema(description = "Public view of the treasury balance")
+public record TreasuryAccountDTO(
+        @Schema(description = "Account ID", example = "1") Long id,
+        @Schema(description = "Display name", example = "Main Treasury") String name,
+        @Schema(description = "Current balance in PHP", example = "250000.00") BigDecimal balance,
+        @Schema(description = "ISO-4217 currency code", example = "PHP") String currency,
+        @Schema(description = "Last change", example = "2026-12-02T10:15:30Z") Instant updatedAt) {
 
     /**
      * @param account entity to convert

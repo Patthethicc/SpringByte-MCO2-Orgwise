@@ -1,5 +1,7 @@
 package com.fintech.orgwise.treasury.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Lifecycle of a {@link TransferRecord} inside the disbursement saga.
  *
@@ -9,13 +11,14 @@ package com.fintech.orgwise.treasury.entity;
  *   <li>{@link #FAILED} - the compensating transaction refunded the balance; final.</li>
  * </ul>
  */
+@Schema(description = "Lifecycle of a transfer inside the disbursement saga")
 public enum TransferStatus {
     /** Funds are held: the local debit committed but the remote step is still outstanding. */
-    PENDING,
+    @Schema(description = "Funds are held; expense-service has not confirmed yet") PENDING,
     /** Both saga steps succeeded. */
-    COMPLETED,
+    @Schema(description = "Both saga steps succeeded; final") COMPLETED,
     /** The saga was compensated and the funds were returned to the treasury. */
-    FAILED;
+    @Schema(description = "The saga was compensated and the funds returned; final") FAILED;
 
     /**
      * Tells whether a transfer in this status blocks a new disbursement of the same expense.

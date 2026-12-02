@@ -1,6 +1,7 @@
 package com.fintech.orgwise.treasury.client.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 
@@ -19,8 +20,16 @@ import java.math.BigDecimal;
  * @param transferReference reference of the transfer that disbursed it, if {@code DISBURSED}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ExpenseSnapshotDTO(Long id, String title, BigDecimal amount, String status, Long requesterId,
-                                 String requesterName, Long eventId, String transferReference) {
+@Schema(description = "Expense snapshot returned by expense-service's internal API")
+public record ExpenseSnapshotDTO(
+        @Schema(description = "Expense ID", example = "1001") Long id,
+        @Schema(description = "Expense title", example = "Venue rental") String title,
+        @Schema(description = "Requested amount in PHP", example = "1500.00") BigDecimal amount,
+        @Schema(description = "Expense status, e.g. APPROVED or DISBURSED", example = "APPROVED") String status,
+        @Schema(description = "Officer ID of the requester", example = "7") Long requesterId,
+        @Schema(description = "Requester's display name", example = "Juan Dela Cruz") String requesterName,
+        @Schema(description = "Event the expense is charged to", example = "42") Long eventId,
+        @Schema(description = "Reference of the transfer that disbursed it, if DISBURSED", example = "TRF-2026-000123") String transferReference) {
 
     /** Expense status that may be disbursed. */
     public static final String STATUS_APPROVED = "APPROVED";

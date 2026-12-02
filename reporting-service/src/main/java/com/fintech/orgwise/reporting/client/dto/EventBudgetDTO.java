@@ -1,6 +1,7 @@
 package com.fintech.orgwise.reporting.client.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 
@@ -12,5 +13,9 @@ import java.math.BigDecimal;
  * @param plannedBudget official event allocation
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record EventBudgetDTO(Long id, String name, BigDecimal plannedBudget) {
+@Schema(description = "Report fields read from event-service")
+public record EventBudgetDTO(
+        @Schema(description = "Event ID shared across the three sources", example = "42") Long id,
+        @Schema(description = "Event display name", example = "Annual General Assembly") String name,
+        @Schema(description = "Official event allocation in PHP", example = "50000.00") BigDecimal plannedBudget) {
 }

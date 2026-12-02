@@ -6,7 +6,12 @@ import com.fintech.orgwise.common.security.JwtPrincipal;
 import com.fintech.orgwise.expense.dto.*;
 import com.fintech.orgwise.expense.entity.*;
 import com.fintech.orgwise.expense.service.*;
+import com.fintech.orgwise.common.exception.ErrorResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -21,6 +26,20 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/v1/expenses")
 @Tag(name = "Expenses", description = "Expense drafts, submission, approval and search")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Invalid request or validation failure",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "403", description = "Caller lacks the required role",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Expense or event not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "409", description = "Invalid state transition or budget conflict",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "503", description = "event-service or identity-service is unavailable",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class ExpenseController {
 
     private final ExpenseService expenses;

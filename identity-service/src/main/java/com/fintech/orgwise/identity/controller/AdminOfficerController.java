@@ -2,6 +2,7 @@ package com.fintech.orgwise.identity.controller;
 
 import com.fintech.orgwise.common.dto.ApiResponseDTO;
 import com.fintech.orgwise.common.dto.PageResponseDTO;
+import com.fintech.orgwise.common.exception.ErrorResponseDTO;
 import com.fintech.orgwise.common.security.CurrentOfficer;
 import com.fintech.orgwise.identity.dto.ChangeRoleRequestDTO;
 import com.fintech.orgwise.identity.dto.ChangeStatusRequestDTO;
@@ -10,6 +11,10 @@ import com.fintech.orgwise.identity.dto.OfficerDTO;
 import com.fintech.orgwise.identity.entity.Role;
 import com.fintech.orgwise.identity.service.OfficerService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -31,6 +36,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/admin/officers")
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Admin Officers", description = "Officer directory management (ADMIN only)")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Invalid request or validation failure",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "403", description = "Caller is not an admin",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Officer not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "409", description = "Username or email already exists",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class AdminOfficerController {
 
     private final OfficerService officerService;

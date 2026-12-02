@@ -5,10 +5,15 @@ import com.fintech.orgwise.treasury.dto.DisburseRequestDTO;
 import com.fintech.orgwise.treasury.dto.PageResponseDTO;
 import com.fintech.orgwise.treasury.dto.TransferRecordDTO;
 import com.fintech.orgwise.treasury.entity.TransferStatus;
+import com.fintech.orgwise.treasury.exception.ErrorResponseDTO;
 import com.fintech.orgwise.treasury.security.CurrentOfficer;
 import com.fintech.orgwise.treasury.service.DisbursementSaga;
 import com.fintech.orgwise.treasury.service.TransferService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +34,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/transfers")
 @Tag(name = "Transfers", description = "Disburse approved expenses and browse the ledger")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Invalid request or validation failure",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "403", description = "Caller lacks the required role",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Transfer or expense not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "409", description = "Insufficient funds or expense is not disbursable",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "503", description = "expense-service is unavailable",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class TransferController {
 
     private final DisbursementSaga disbursementSaga;

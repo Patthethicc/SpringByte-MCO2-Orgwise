@@ -1,5 +1,7 @@
 package com.fintech.orgwise.common.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Instant;
 
 /**
@@ -14,7 +16,12 @@ import java.time.Instant;
  * @param timestamp when the response was built
  * @param <T>       payload type
  */
-public record ApiResponseDTO<T>(boolean success, String message, T data, Instant timestamp) {
+@Schema(description = "Success envelope returned by every public Orgwise endpoint")
+public record ApiResponseDTO<T>(
+        @Schema(description = "Always true for this envelope", example = "true") boolean success,
+        @Schema(description = "Short human-readable message", example = "Officers retrieved") String message,
+        @Schema(description = "Response payload") T data,
+        @Schema(description = "Time the response was built", example = "2026-12-02T10:15:30Z") Instant timestamp) {
 
     /**
      * Builds a successful envelope stamped with the current time.

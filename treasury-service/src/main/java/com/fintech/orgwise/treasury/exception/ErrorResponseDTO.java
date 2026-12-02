@@ -1,6 +1,7 @@
 package com.fintech.orgwise.treasury.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 import java.util.Map;
@@ -17,6 +18,12 @@ import java.util.Map;
  * @param details   optional extra data, e.g. field validation errors or the transfer reference
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-public record ErrorResponseDTO(Instant timestamp, int status, String error, String message, String path,
-                               Map<String, String> details) {
+@Schema(description = "Error body returned by every treasury endpoint")
+public record ErrorResponseDTO(
+        @Schema(description = "When the error happened", example = "2026-12-02T10:15:30Z") Instant timestamp,
+        @Schema(description = "HTTP status code", example = "409") int status,
+        @Schema(description = "HTTP reason phrase", example = "Conflict") String error,
+        @Schema(description = "Human-readable explanation", example = "Insufficient treasury balance") String message,
+        @Schema(description = "Request path", example = "/api/v1/transfers") String path,
+        @Schema(description = "Optional extra data, e.g. field validation errors or the transfer reference") Map<String, String> details) {
 }

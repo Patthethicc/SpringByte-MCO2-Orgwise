@@ -1,5 +1,7 @@
 package com.fintech.orgwise.reporting.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -15,9 +17,16 @@ import java.time.Instant;
  * @param generatedAt when this set of figures was assembled
  * @param stale whether a dependency failure required using a saved report
  */
-public record EventFinancialSummaryDTO(long eventId, String eventName, BigDecimal plannedBudget,
-                                       BigDecimal disbursedAmount, BigDecimal reservedAmount, String currency,
-                                       Instant generatedAt, boolean stale) {
+@Schema(description = "Financial report for one event")
+public record EventFinancialSummaryDTO(
+        @Schema(description = "Stable event ID", example = "42") long eventId,
+        @Schema(description = "Event name from event-service", example = "Annual General Assembly") String eventName,
+        @Schema(description = "Official event allocation in PHP", example = "50000.00") BigDecimal plannedBudget,
+        @Schema(description = "Completed transfers for this event", example = "9000.00") BigDecimal disbursedAmount,
+        @Schema(description = "Approved unpaid expenses for this event", example = "6000.00") BigDecimal reservedAmount,
+        @Schema(description = "ISO-4217 currency code", example = "PHP") String currency,
+        @Schema(description = "When this set of figures was assembled", example = "2026-12-02T10:15:30Z") Instant generatedAt,
+        @Schema(description = "Whether a dependency failure required using a saved report", example = "false") boolean stale) {
 
     /** @return the same figures and generation time marked as stale */
     public EventFinancialSummaryDTO asStale() {

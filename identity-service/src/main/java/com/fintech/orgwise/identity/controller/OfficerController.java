@@ -1,10 +1,15 @@
 package com.fintech.orgwise.identity.controller;
 
 import com.fintech.orgwise.common.dto.ApiResponseDTO;
+import com.fintech.orgwise.common.exception.ErrorResponseDTO;
 import com.fintech.orgwise.common.security.CurrentOfficer;
 import com.fintech.orgwise.identity.dto.OfficerDTO;
 import com.fintech.orgwise.identity.service.OfficerService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/officers")
 @Tag(name = "Officers", description = "Signed-in officer profile")
+@ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Officer not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class OfficerController {
 
     private final OfficerService officerService;

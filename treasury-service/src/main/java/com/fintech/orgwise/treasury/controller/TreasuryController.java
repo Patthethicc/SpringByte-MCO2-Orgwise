@@ -3,8 +3,13 @@ package com.fintech.orgwise.treasury.controller;
 import com.fintech.orgwise.treasury.client.dto.ExpenseSnapshotDTO;
 import com.fintech.orgwise.treasury.dto.ApiResponseDTO;
 import com.fintech.orgwise.treasury.dto.TreasuryAccountDTO;
+import com.fintech.orgwise.treasury.exception.ErrorResponseDTO;
 import com.fintech.orgwise.treasury.service.TransferService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +23,16 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/treasury")
 @Tag(name = "Treasury", description = "Treasury balance and disbursement queue")
+@ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "403", description = "Caller lacks the required role",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Treasury account not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+        @ApiResponse(responseCode = "503", description = "expense-service is unavailable",
+                content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+})
 public class TreasuryController {
 
     private final TransferService transferService;

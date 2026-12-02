@@ -1,6 +1,7 @@
 package com.fintech.orgwise.expense.dto;
 
 import com.fintech.orgwise.expense.entity.*;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,14 +33,31 @@ import java.time.LocalDateTime;
  * @param presidentComment president comment
  * @param createdAt creation time
  */
+@Schema(description = "An expense with its approval history, as shown to users")
 public record ExpenseResponseDTO(
-        Long id, Long requesterId, String requester, String requesterName, ExpenseType type, String description,
-        BigDecimal amount, Long eventId, ExpenseLevel level, ApprovalStatus financeStatus,
-        ApprovalStatus operationsStatus, ApprovalStatus presidentStatus, ExpenseStatus status,
-        String financeApprover, LocalDateTime financeDecidedAt, String financeComment,
-        String operationsApprover, LocalDateTime operationsDecidedAt, String operationsComment,
-        String presidentApprover, LocalDateTime presidentDecidedAt, String presidentComment,
-        LocalDateTime createdAt) {
+        @Schema(description = "Expense ID", example = "1001") Long id,
+        @Schema(description = "Requester officer ID", example = "7") Long requesterId,
+        @Schema(description = "Requester username", example = "j.dela.cruz") String requester,
+        @Schema(description = "Requester display name", example = "Juan Dela Cruz") String requesterName,
+        @Schema(description = "Expense kind", example = "EVENT") ExpenseType type,
+        @Schema(description = "Purpose of the expense", example = "Venue rental") String description,
+        @Schema(description = "Amount in PHP", example = "1500.00") BigDecimal amount,
+        @Schema(description = "Linked event ID", example = "42") Long eventId,
+        @Schema(description = "MINOR or MAJOR") ExpenseLevel level,
+        @Schema(description = "Finance stage state") ApprovalStatus financeStatus,
+        @Schema(description = "Operations stage state") ApprovalStatus operationsStatus,
+        @Schema(description = "President stage state") ApprovalStatus presidentStatus,
+        @Schema(description = "Current expense status") ExpenseStatus status,
+        @Schema(description = "Finance approver username", example = "finance.head") String financeApprover,
+        @Schema(description = "Finance decision time", example = "2026-12-02T10:15:30") LocalDateTime financeDecidedAt,
+        @Schema(description = "Finance reviewer comment") String financeComment,
+        @Schema(description = "Operations approver username", example = "operations.head") String operationsApprover,
+        @Schema(description = "Operations decision time", example = "2026-12-02T11:00:00") LocalDateTime operationsDecidedAt,
+        @Schema(description = "Operations reviewer comment") String operationsComment,
+        @Schema(description = "President approver username", example = "president") String presidentApprover,
+        @Schema(description = "President decision time", example = "2026-12-02T12:00:00") LocalDateTime presidentDecidedAt,
+        @Schema(description = "President reviewer comment") String presidentComment,
+        @Schema(description = "Creation time", example = "2026-12-01T09:00:00") LocalDateTime createdAt) {
 
     /**
      * @param e entity to copy
