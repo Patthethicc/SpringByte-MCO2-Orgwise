@@ -36,5 +36,6 @@
         <module>discovery-server</module>
         <module>event-service</module>
         <module>expense-service</module>
+        <module>jacoco-aggregate</module>
     </modules>
 </project>

@@ -21,6 +21,8 @@ Use JDK 17, the Maven wrapper, Node.js 22 and npm. Run from the repository root.
 
 The reactor includes all five services and the infrastructure modules. See the [system notes](docs/system-documentation.md) for verification scope and the [internal contracts](docs/internal-api-contracts.md) for upstream inputs.
 
+The Java test run also creates per-module JaCoCo reports and a project-wide Java coverage report at `jacoco-aggregate/target/site/jacoco-aggregate/index.html`. Frontend coverage is separate.
+
 ## Run with Compose
 
 Copy the environment template on first setup and supply local database passwords and a shared Base64 JWT key (at least 32 bytes before encoding). Compose config validation works independently of building the applications.
