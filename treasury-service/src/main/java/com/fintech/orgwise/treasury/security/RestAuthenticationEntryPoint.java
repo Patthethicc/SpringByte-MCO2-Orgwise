@@ -20,12 +20,27 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     private final ObjectMapper objectMapper;
 
     /**
+     * <p><b>Precondition:</b> objectMapper is non-null.</p>
+     * <p><b>Postcondition:</b> The entry point is ready to write JSON 401 responses.</p>
+     *
      * @param objectMapper JSON writer
      */
     public RestAuthenticationEntryPoint(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Answers a request with no valid bearer token with a JSON 401 body.
+     *
+     * <p><b>Precondition:</b> The response has not been committed.</p>
+     * <p><b>Postcondition:</b> The response is committed with status 401 and an ErrorResponseDTO
+     * body.</p>
+     *
+     * @param request the rejected request
+     * @param response the response to write
+     * @param ex the authentication failure
+     * @throws IOException if the response body cannot be written
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
@@ -33,6 +48,21 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 "Authentication required: provide a valid Bearer token");
     }
 
+    /**
+     * Writes a JSON ErrorResponseDTO; shared with RestAccessDeniedHandler.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null and the response has not been
+     * committed.</p>
+     * <p><b>Postcondition:</b> The response has the given status, JSON content type and error
+     * body.</p>
+     *
+     * @param mapper JSON writer
+     * @param response servlet response
+     * @param request current request
+     * @param status HTTP status to send
+     * @param message message for the caller
+     * @throws IOException if the response cannot be written
+     */
     static void write(ObjectMapper mapper, HttpServletResponse response, HttpServletRequest request,
                       HttpStatus status, String message) throws IOException {
         response.setStatus(status.value());

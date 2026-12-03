@@ -34,6 +34,10 @@ public class ExpenseService {
 
     /**
      * Creates the service from its collaborators.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to run the approval workflow.</p>
+     *
      * @param expenses expense service or storage
      * @param events event-service client
      * @param budgets event budget lock
@@ -54,6 +58,11 @@ public class ExpenseService {
     /**
      * Creates a draft. An event expense reserves budget immediately.
      *
+     * <p><b>Precondition:</b> caller is an active ASSOCIATE whose token carries an officer ID; dto
+     * passed bean validation.</p>
+     * <p><b>Postcondition:</b> A DRAFT owned by the caller is saved; an event expense fits its
+     * event's remaining budget.</p>
+     *
      * @param caller associate creating the draft
      * @param dto    draft values
      * @return the saved draft
@@ -71,6 +80,12 @@ public class ExpenseService {
     }
 
     /**
+     * Replaces the values of one of the caller's drafts.
+     *
+     * <p><b>Precondition:</b> caller owns the draft; dto passed bean validation.</p>
+     * <p><b>Postcondition:</b> The draft holds the new values and its reservation still fits the
+     * event budget.</p>
+     *
      * @param caller owner
      * @param id     draft ID
      * @param dto    new values
@@ -87,6 +102,9 @@ public class ExpenseService {
     /**
      * Deletes a draft, which releases its reservation.
      *
+     * <p><b>Precondition:</b> caller owns the expense.</p>
+     * <p><b>Postcondition:</b> The draft is deleted; a non-draft is refused with 409 and kept.</p>
+     *
      * @param caller owner
      * @param id     draft ID
      */
@@ -99,6 +117,10 @@ public class ExpenseService {
 
     /**
      * Sends a draft to finance. Event expenses are re-checked against the current budget.
+     *
+     * <p><b>Precondition:</b> caller owns the draft.</p>
+     * <p><b>Postcondition:</b> The request is PENDING_FINANCE_APPROVAL with its stages and level
+     * set.</p>
      *
      * @param caller owner
      * @param id     draft ID
@@ -118,6 +140,11 @@ public class ExpenseService {
     }
 
     /**
+     * Returns one of the caller's own requests.
+     *
+     * <p><b>Precondition:</b> caller is authenticated.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param caller owner
      * @param id     expense ID
      * @return the caller's own request; others are hidden as not found
@@ -129,6 +156,12 @@ public class ExpenseService {
 
     /**
      * Approves or rejects the current stage. Rejection is final and releases the reservation.
+     *
+     * <p><b>Precondition:</b> caller is the active reviewer for the request's current stage and did
+     * not request it.</p>
+     * <p><b>Postcondition:</b> The stage is recorded; finance approval moves a reimbursement to
+     * APPROVED and an event expense to operations; operations approval sends a MAJOR expense to the
+     * president; any rejection is final.</p>
      *
      * @param caller   reviewer
      * @param id       expense ID
@@ -180,18 +213,46 @@ public class ExpenseService {
         return ExpenseResponseDTO.from(e);
     }
 
+    /**
+     * Checks that the request is waiting for this reviewer's stage.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param e expense being decided
+     * @param stage state of the reviewer's stage
+     * @param expected status the request must have
+     * @param reviewer reviewer name used in messages
+     * @throws BusinessRuleException if the stage was already decided or is not current
+     */
     private void checkStage(ExpenseRequest e, ApprovalStatus stage, ExpenseStatus expected, String reviewer) {
         require(stage != ApprovalStatus.APPROVED, "Request already approved by " + reviewer);
         require(stage != ApprovalStatus.DENIED, "Request already rejected");
         require(e.status == expected, "Decision is not allowed at the current approval stage");
     }
 
+    /**
+     * Loads an expense owned by the caller, hiding other officers' requests as not found.
+     *
+     * <p><b>Precondition:</b> caller is authenticated.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param caller authenticated caller
+     * @param id expense ID
+     * @return the caller's expense
+     * @throws ResourceNotFoundException if it does not exist or belongs to someone else
+     */
     private ExpenseRequest owned(JwtPrincipal caller, Long id) {
         return expenses.findByIdAndRequesterUsername(id, caller.username()).orElseThrow(ExpenseService::notFound);
     }
 
     /**
      * Validates against event-service before changing the entity, then copies the values.
+     *
+     * <p><b>Precondition:</b> e is a draft or a new expense; dto passed bean validation.</p>
+     * <p><b>Postcondition:</b> e holds the new values and stages; an event expense fits its budget,
+     * and on any failure e is unchanged.</p>
+     *
      * @param e expense
      * @param dto request body
      */
@@ -211,6 +272,11 @@ public class ExpenseService {
 
     /**
      * Sets the level and which stages the request needs.
+     *
+     * <p><b>Precondition:</b> e has its type and amount set.</p>
+     * <p><b>Postcondition:</b> e has its level and the finance, operations and president stages it
+     * needs.</p>
+     *
      * @param e expense
      */
     private void setStages(ExpenseRequest e) {
@@ -221,6 +287,19 @@ public class ExpenseService {
         e.presidentStatus = e.level == ExpenseLevel.MAJOR ? ApprovalStatus.PENDING : ApprovalStatus.NOT_REQUIRED;
     }
 
+    /**
+     * Checks that an amount fits in an event's remaining budget while holding the event's lock.
+     *
+     * <p><b>Precondition:</b> Called inside a READ_COMMITTED transaction.</p>
+     * <p><b>Postcondition:</b> The event's lock is held until the transaction ends; the remote call
+     * happened before the lock was taken.</p>
+     *
+     * @param eventId event to charge
+     * @param amount amount to reserve
+     * @param excludeId expense being edited, left out of the total; may be null
+     * @throws BusinessRuleException if the amount exceeds the remaining budget
+     * @throws ServiceUnavailableException if event-service is unavailable
+     */
     private void reserve(Long eventId, BigDecimal amount, Long excludeId) {
         // Remote call first, so the lock is not held while waiting on the network.
         EventBudgetDTO event = events.getEvent(eventId);
@@ -230,22 +309,60 @@ public class ExpenseService {
                 "Expense exceeds event remaining budget of PHP " + remaining.toPlainString());
     }
 
+    /**
+     * Creates the standard not-found error for expenses.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return a new exception with a fixed message
+     */
     private static ResourceNotFoundException notFound() {
         return new ResourceNotFoundException("Expense request not found");
     }
 
+    /**
+     * Fails with 409 when a business rule does not hold.
+     *
+     * <p><b>Precondition:</b> message is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param condition rule that must hold
+     * @param message explanation for the caller
+     * @throws BusinessRuleException if the condition is false
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new BusinessRuleException(message);
         }
     }
 
+    /**
+     * Fails with 403 when the caller may not do this.
+     *
+     * <p><b>Precondition:</b> message is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param condition permission that must hold
+     * @param message explanation for the caller
+     * @throws AccessDeniedException if the condition is false
+     */
     private static void allow(boolean condition, String message) {
         if (!condition) {
             throw new AccessDeniedException(message);
         }
     }
 
+    /**
+     * Fails with 400 when the input is invalid.
+     *
+     * <p><b>Precondition:</b> message is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param condition input rule that must hold
+     * @param message explanation for the caller
+     * @throws IllegalArgumentException if the condition is false
+     */
     private static void valid(boolean condition, String message) {
         if (!condition) {
             throw new IllegalArgumentException(message);

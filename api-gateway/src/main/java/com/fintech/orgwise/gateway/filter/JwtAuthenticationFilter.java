@@ -33,6 +33,10 @@ public class JwtAuthenticationFilter implements WebFilter {
     /**
      * Creates the filter with the same JWT verifier used by Identity.
      *
+     * <p><b>Precondition:</b> jwtUtil is non-null and uses the same secret that Identity signs
+     * with.</p>
+     * <p><b>Postcondition:</b> The filter is ready to validate bearer tokens.</p>
+     *
      * @param jwtUtil verifier initialized with the shared signing secret
      */
     public JwtAuthenticationFilter(JwtUtil jwtUtil) {
@@ -43,6 +47,12 @@ public class JwtAuthenticationFilter implements WebFilter {
      * Requires one valid bearer token on API requests. Exact POST login and
      * registration paths, Swagger and actuator can proceed without one. CORS handles
      * browser preflights before this filter is reached.
+     *
+     * <p><b>Precondition:</b> exchange and chain are non-null; CORS preflights were already
+     * handled.</p>
+     * <p><b>Postcondition:</b> An API request continues only with exactly one valid bearer token,
+     * or when it is a public login/registration POST or a non-API path; otherwise the response is
+     * 401 with a Bearer challenge.</p>
      *
      * @param exchange current request and response
      * @param chain filters and handlers after JWT validation

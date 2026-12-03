@@ -12,6 +12,9 @@ public interface ReportSnapshotRepository extends JpaRepository<ReportSnapshot, 
     /**
      * Finds the newest complete report even if concurrent requests commit out of order.
      *
+     * <p><b>Precondition:</b> reportType is non-null; eventId is null for the summary.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param reportType type of report to recover
      * @param eventId event scope, or null for the organization summary
      * @return latest matching report when available

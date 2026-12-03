@@ -25,6 +25,9 @@ public enum Role {
     /**
      * Parses a role name case-insensitively, accepting an optional {@code ROLE_} prefix.
      *
+     * <p><b>Precondition:</b> None; blank or unknown values are rejected.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param value role name from a query parameter or configuration
      * @return the matching role
      * @throws IllegalArgumentException if the value is blank or unknown

@@ -45,6 +45,11 @@ public record TransferRecordDTO(
         @Schema(description = "Time the saga finished", example = "2026-12-02T10:16:00Z") Instant completedAt) {
 
     /**
+     * Converts a ledger row to its public view.
+     *
+     * <p><b>Precondition:</b> t is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param t entity to convert
      * @return the DTO
      */

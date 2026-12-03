@@ -14,6 +14,17 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Component
 public class FeignAuthForwardingInterceptor implements RequestInterceptor {
 
+    /**
+     * Copies the caller's Authorization header onto an outgoing Feign request so expense-service
+     * sees the same identity.
+     *
+     * <p><b>Precondition:</b> template is non-null; the call runs on the thread serving the inbound
+     * request.</p>
+     * <p><b>Postcondition:</b> The request carries the caller's Authorization header when the
+     * inbound request had one; otherwise it is unchanged.</p>
+     *
+     * @param template the outgoing request being built
+     */
     @Override
     public void apply(RequestTemplate template) {
         RequestAttributes attrs = RequestContextHolder.getRequestAttributes();

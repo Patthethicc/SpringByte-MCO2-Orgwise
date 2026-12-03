@@ -34,6 +34,9 @@ public class PendingTransferReconciler {
     private final TreasuryProperties properties;
 
     /**
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The reconciler is ready to run.</p>
+     *
      * @param transferService local ledger operations
      * @param expenseClient   Feign client for expense-service
      * @param properties      reconciliation settings
@@ -45,7 +48,13 @@ public class PendingTransferReconciler {
         this.properties = properties;
     }
 
-    /** Scheduled entry point; does nothing when reconciliation is disabled. */
+    /**
+     * Scheduled entry point; does nothing when reconciliation is disabled.
+     *
+     * <p><b>Precondition:</b> Called by the scheduler.</p>
+     * <p><b>Postcondition:</b> One reconciliation pass has run if reconciliation is enabled;
+     * otherwise nothing changes.</p>
+     */
     @Scheduled(fixedDelayString = "${orgwise.treasury.reconciliation.fixed-delay:PT1M}",
             initialDelayString = "${orgwise.treasury.reconciliation.initial-delay:PT1M}")
     public void scheduledRun() {
@@ -56,6 +65,11 @@ public class PendingTransferReconciler {
 
     /**
      * Runs one reconciliation pass.
+     *
+     * <p><b>Precondition:</b> None; expense-service may be down.</p>
+     * <p><b>Postcondition:</b> Each stale PENDING transfer is completed or compensated where
+     * expense-service answered, and confirmed reverts are recorded; the rest are left for the next
+     * pass.</p>
      *
      * @return number of transfers whose state changed
      */
@@ -70,6 +84,16 @@ public class PendingTransferReconciler {
         return changed;
     }
 
+    /**
+     * Finishes one stuck PENDING transfer by asking expense-service whether it applied step 2.
+     *
+     * <p><b>Precondition:</b> t is PENDING and older than the configured timeout.</p>
+     * <p><b>Postcondition:</b> The transfer is COMPLETED if the expense is DISBURSED by it,
+     * otherwise FAILED and refunded; it stays PENDING if expense-service is down.</p>
+     *
+     * @param t the stale PENDING transfer
+     * @return true if the transfer was completed or compensated
+     */
     private boolean resolvePending(TransferRecord t) {
         ExpenseSnapshotDTO expense;
         try {
@@ -97,6 +121,16 @@ public class PendingTransferReconciler {
         }
     }
 
+    /**
+     * Retries the expense-side revert of a FAILED transfer.
+     *
+     * <p><b>Precondition:</b> t is FAILED with revertPending set.</p>
+     * <p><b>Postcondition:</b> revertPending is cleared if expense-service confirmed; otherwise
+     * nothing changes.</p>
+     *
+     * @param t a FAILED transfer with revertPending set
+     * @return true if expense-service confirmed the revert
+     */
     private boolean retryRevert(TransferRecord t) {
         try {
             expenseClient.revertDisbursement(t.getExpenseId(),

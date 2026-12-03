@@ -20,6 +20,10 @@ public final class UpstreamFailure implements Predicate<Throwable> {
     /**
      * Keeps unexpected redirects and client rejections from opening a dependency circuit.
      *
+     * <p><b>Precondition:</b> None; cause may be null.</p>
+     * <p><b>Postcondition:</b> No state changes; a true result keeps the failure from counting
+     * against the circuit breaker.</p>
+     *
      * @param cause Feign failure presented to Resilience4j
      * @return whether the failure represents a 3xx or 4xx response
      */
@@ -30,6 +34,9 @@ public final class UpstreamFailure implements Predicate<Throwable> {
 
     /**
      * Allows snapshot fallback on transport, decoding, circuit or upstream server failures.
+     *
+     * <p><b>Precondition:</b> source is non-null; cause and eventId may be null.</p>
+     * <p><b>Postcondition:</b> No state changes; outages are logged at WARN.</p>
      *
      * @param source name of the owning service
      * @param cause error from Feign or Resilience4j
@@ -59,6 +66,9 @@ public final class UpstreamFailure implements Predicate<Throwable> {
     }
 
     /**
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status upstream HTTP status, or a negative value if it returned no response
      * @return true for an upstream redirect or client rejection
      */

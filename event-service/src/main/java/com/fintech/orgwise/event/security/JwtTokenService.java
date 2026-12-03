@@ -16,10 +16,29 @@ public class JwtTokenService {
 
     private final SecretKey key;
 
+    /**
+     * Creates the verifier from the shared signing secret.
+     *
+     * <p><b>Precondition:</b> secret is valid Base64 of at least 32 bytes.</p>
+     * <p><b>Postcondition:</b> The service can verify tokens.</p>
+     *
+     * @param secret Base64-encoded HMAC secret, the same one Identity signs with
+     */
     public JwtTokenService(@Value("${jwt.secret}") String secret) {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 
+    /**
+     * Verifies a token's signature and expiry and reads its claims.
+     *
+     * <p><b>Precondition:</b> token is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param token compact JWT without the Bearer prefix
+     * @return the caller described by the token, with an upper-case role
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired or tampered with
+     * @throws IllegalArgumentException if the token has no role claim
+     */
     public JwtPrincipal parse(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key)

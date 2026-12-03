@@ -14,6 +14,17 @@ public class EventClientFallbackFactory implements FallbackFactory<EventClient> 
 
     private static final Logger log = LoggerFactory.getLogger(EventClientFallbackFactory.class);
 
+    /**
+     * Builds the fail-closed fallback for event-service calls. A 404 becomes "event not found"; any
+     * other failure blocks the write.
+     *
+     * <p><b>Precondition:</b> cause is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; the outage is logged at WARN when the returned
+     * client is called.</p>
+     *
+     * @param cause the failure that triggered the fallback
+     * @return a client that always throws ResourceNotFoundException or ServiceUnavailableException
+     */
     @Override
     public EventClient create(Throwable cause) {
         return id -> {

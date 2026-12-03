@@ -60,6 +60,9 @@ public class TransferService {
     private final Clock clock;
 
     /**
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to run ledger operations.</p>
+     *
      * @param treasuryRepository account persistence
      * @param transferRepository ledger persistence
      * @param expenseClient      Feign client for expense-service
@@ -77,6 +80,10 @@ public class TransferService {
 
     /**
      * Saga step 1: debits the treasury and records a PENDING transfer, in one transaction.
+     *
+     * <p><b>Precondition:</b> expense comes from expense-service; actor is a FINANCE_HEAD.</p>
+     * <p><b>Postcondition:</b> In one committed transaction the balance is lower by the amount and
+     * a PENDING transfer exists; on any failure neither changed.</p>
      *
      * @param expense snapshot of an APPROVED expense from expense-service
      * @param actor   finance head performing the disbursement
@@ -118,6 +125,9 @@ public class TransferService {
     /**
      * Saga step 3a: marks a PENDING transfer COMPLETED. Idempotent.
      *
+     * <p><b>Precondition:</b> expense-service confirmed step 2 for this reference.</p>
+     * <p><b>Postcondition:</b> The transfer is COMPLETED; a repeat call changes nothing.</p>
+     *
      * @param reference transfer reference
      * @return the completed transfer
      * @throws ResourceNotFoundException if no such transfer exists
@@ -136,6 +146,9 @@ public class TransferService {
     /**
      * Saga step 3b (compensating transaction): refunds the amount and marks the transfer FAILED.
      * Idempotent: a FAILED transfer is returned unchanged and is not refunded twice.
+     *
+     * <p><b>Precondition:</b> Step 2 failed or was never confirmed for this reference.</p>
+     * <p><b>Postcondition:</b> The amount was refunded exactly once and the transfer is FAILED.</p>
      *
      * @param reference     transfer reference
      * @param reason        why the saga failed
@@ -164,6 +177,9 @@ public class TransferService {
     /**
      * Records that expense-service confirmed the revert of a FAILED transfer.
      *
+     * <p><b>Precondition:</b> expense-service confirmed the revert for this reference.</p>
+     * <p><b>Postcondition:</b> revertPending is false.</p>
+     *
      * @param reference transfer reference
      * @return the updated transfer
      * @throws ResourceNotFoundException if no such transfer exists
@@ -179,6 +195,11 @@ public class TransferService {
     // ------------------------------------------------------------------ queries
 
     /**
+     * Returns the main treasury account and its balance.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return the main treasury account
      * @throws ResourceNotFoundException if it was not bootstrapped
      */
@@ -189,6 +210,9 @@ public class TransferService {
 
     /**
      * Lists the whole ledger, newest first.
+     *
+     * <p><b>Precondition:</b> pageable is non-null; the caller is privileged.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param status   optional status filter ({@code null} for all)
      * @param pageable page request
@@ -204,6 +228,9 @@ public class TransferService {
 
     /**
      * Lists the transfers paid to one officer (the Associate "Transfer History" page).
+     *
+     * <p><b>Precondition:</b> pageable is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param recipientId officer ID
      * @param pageable    page request
@@ -222,6 +249,9 @@ public class TransferService {
     /**
      * Gets one transfer. Finance head, president and admin see any transfer; other officers
      * only see transfers paid to them.
+     *
+     * <p><b>Precondition:</b> viewer is authenticated.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param reference transfer reference
      * @param viewer    the caller
@@ -246,6 +276,10 @@ public class TransferService {
      * already have a pending or completed transfer here. Fails closed (503) if expense-service
      * is down.
      *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes; an expense-service outage results in
+     * ServiceUnavailableException.</p>
+     *
      * @return expenses the finance head can disburse
      */
     @Transactional(readOnly = true)
@@ -261,6 +295,9 @@ public class TransferService {
 
     /**
      * Builds the read model consumed by reporting-service.
+     *
+     * <p><b>Precondition:</b> The treasury account exists.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @return balance, totals, counts and per-event totals
      */
@@ -278,6 +315,11 @@ public class TransferService {
     }
 
     /**
+     * Finds PENDING transfers older than a given age, which are stuck sagas.
+     *
+     * <p><b>Precondition:</b> olderThan is non-null and positive.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param olderThan minimum age
      * @return PENDING transfers created before {@code now - olderThan} (stuck sagas)
      */
@@ -288,6 +330,11 @@ public class TransferService {
     }
 
     /**
+     * Finds FAILED transfers whose expense-side revert is still unconfirmed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return FAILED transfers whose expense-side revert is still unconfirmed
      */
     @Transactional(readOnly = true)
@@ -297,17 +344,45 @@ public class TransferService {
 
     // ------------------------------------------------------------------ helpers
 
+    /**
+     * Loads the main treasury account without a lock.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the main account
+     * @throws ResourceNotFoundException if the account has not been bootstrapped
+     */
     private TreasuryAccount mainAccount() {
         return treasuryRepository.findFirstByOrderByIdAsc()
                 .orElseThrow(() -> new ResourceNotFoundException("Treasury account has not been initialised"));
     }
 
+    /**
+     * Loads the main treasury account with a PESSIMISTIC_WRITE lock.
+     *
+     * <p><b>Precondition:</b> Called inside a transaction.</p>
+     * <p><b>Postcondition:</b> The account row stays locked until the transaction ends.</p>
+     *
+     * @return the locked account
+     * @throws ResourceNotFoundException if the account has not been bootstrapped
+     */
     private TreasuryAccount lockMainAccount() {
         Long id = mainAccount().getId();
         return treasuryRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Treasury account has not been initialised"));
     }
 
+    /**
+     * Loads a transfer with a PESSIMISTIC_WRITE lock.
+     *
+     * <p><b>Precondition:</b> Called inside a transaction.</p>
+     * <p><b>Postcondition:</b> The transfer row stays locked until the transaction ends.</p>
+     *
+     * @param reference transfer reference
+     * @return the locked transfer
+     * @throws ResourceNotFoundException if no transfer has that reference
+     */
     private TransferRecord lockTransfer(String reference) {
         return transferRepository.findByReferenceForUpdate(reference)
                 .orElseThrow(() -> new ResourceNotFoundException("Transfer " + reference + " not found"));

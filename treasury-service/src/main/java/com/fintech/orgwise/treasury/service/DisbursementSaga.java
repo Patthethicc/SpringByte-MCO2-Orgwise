@@ -42,6 +42,9 @@ public class DisbursementSaga {
     private final ExpenseClient expenseClient;
 
     /**
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The saga is ready to run.</p>
+     *
      * @param transferService local ledger operations
      * @param expenseClient   Feign client for expense-service
      */
@@ -52,6 +55,12 @@ public class DisbursementSaga {
 
     /**
      * Pays out an approved expense.
+     *
+     * <p><b>Precondition:</b> actor is a FINANCE_HEAD; expenseId is positive. The method is not
+     * transactional, so no lock is held during remote calls.</p>
+     * <p><b>Postcondition:</b> Either the balance is lower by the expense amount, the transfer is
+     * COMPLETED and the expense is DISBURSED; or the balance is back to its starting value and any
+     * transfer created is FAILED.</p>
      *
      * @param expenseId expense to disburse
      * @param actor     the caller; must be a finance head
@@ -92,6 +101,20 @@ public class DisbursementSaga {
         return TransferRecordDTO.from(completed);
     }
 
+    /**
+     * Runs the compensating steps after saga step 2 failed: tries the remote revert, refunds the
+     * balance and marks the transfer FAILED.
+     *
+     * <p><b>Precondition:</b> Step 1 committed and step 2 failed.</p>
+     * <p><b>Postcondition:</b> The amount is refunded and the transfer is FAILED; revertPending is
+     * set if the remote revert could not be confirmed.</p>
+     *
+     * @param expenseId expense being paid
+     * @param pending the PENDING transfer from step 1
+     * @param command the disbursement command sent in step 2
+     * @param failure why step 2 failed
+     * @return the exception to throw, carrying 409 for a rejection or 503 for an outage
+     */
     private DisbursementFailedException compensate(Long expenseId, TransferRecord pending,
                                                    DisbursementCommandDTO command, RuntimeException failure) {
         log.warn("Step 2 failed for transfer {} (expense {}): {}. Compensating.", pending.getReference(), expenseId,
@@ -112,7 +135,13 @@ public class DisbursementSaga {
     /**
      * Asks expense-service to undo step 2 in case it applied it before failing (e.g. timeout).
      *
+     * <p><b>Precondition:</b> Step 2 failed or its outcome is unknown.</p>
+     * <p><b>Postcondition:</b> The expense is no longer DISBURSED by this reference if the call
+     * succeeded; failures are logged, not thrown.</p>
+     *
      * @return {@code true} if the revert was confirmed
+     * @param expenseId expense to revert
+     * @param command the original disbursement command
      */
     private boolean tryRevert(Long expenseId, DisbursementCommandDTO command) {
         try {

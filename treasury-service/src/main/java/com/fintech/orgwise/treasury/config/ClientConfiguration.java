@@ -17,6 +17,11 @@ import java.time.Clock;
 public class ClientConfiguration {
 
     /**
+     * Provides the clock used for time-based logic such as finding stuck transfers.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns the system UTC clock; no state changes.</p>
+     *
      * @return the system UTC clock, injectable so time-based logic can be tested
      */
     @Bean

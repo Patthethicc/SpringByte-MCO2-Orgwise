@@ -17,7 +17,13 @@ import java.time.Duration;
 public record TreasuryProperties(String accountName, BigDecimal initialBalance, String currency,
                                  Reconciliation reconciliation) {
 
-    /** Applies defaults for anything not configured. */
+    /**
+     * Applies defaults for anything not configured.
+     *
+     * <p><b>Precondition:</b> None; any component may be null or blank.</p>
+     * <p><b>Postcondition:</b> Every component is set: the name defaults to "Main Treasury", the
+     * opening balance to 100000.00, the currency to PHP and reconciliation to enabled.</p>
+     */
     public TreasuryProperties {
         accountName = accountName == null || accountName.isBlank() ? "Main Treasury" : accountName;
         initialBalance = initialBalance == null ? new BigDecimal("100000.00") : initialBalance;
@@ -31,7 +37,12 @@ public record TreasuryProperties(String accountName, BigDecimal initialBalance, 
      */
     public record Reconciliation(boolean enabled, Duration pendingTimeout) {
 
-        /** Applies the default timeout. */
+        /**
+         * Applies the default timeout.
+         *
+         * <p><b>Precondition:</b> None; pendingTimeout may be null.</p>
+         * <p><b>Postcondition:</b> pendingTimeout is set, defaulting to two minutes.</p>
+         */
         public Reconciliation {
             pendingTimeout = pendingTimeout == null ? Duration.ofMinutes(2) : pendingTimeout;
         }

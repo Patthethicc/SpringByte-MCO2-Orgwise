@@ -30,12 +30,28 @@ public class JwtFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
 
     /**
+     * <p><b>Precondition:</b> jwtUtil is non-null and configured with the shared secret.</p>
+     * <p><b>Postcondition:</b> The filter is ready to authenticate requests.</p>
+     *
      * @param jwtUtil token parser
      */
     public JwtFilter(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
 
+    /**
+     * Authenticates the request from its bearer token, then passes it down the filter chain.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> A valid token leaves a JwtPrincipal with ROLE_&lt;role&gt; in the
+     * security context; an invalid token leaves the context empty; the chain always continues.</p>
+     *
+     * @param request current request
+     * @param response current response
+     * @param chain remaining filters
+     * @throws ServletException if a later filter fails
+     * @throws IOException if a later filter fails while writing
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {

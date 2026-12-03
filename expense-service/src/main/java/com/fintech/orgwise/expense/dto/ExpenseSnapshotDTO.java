@@ -41,6 +41,17 @@ public record ExpenseSnapshotDTO(
     /** treasury-service stores at most this many characters of the requester's name. */
     public static final int NAME_LIMIT = 100;
 
+    /**
+     * Shortens text to fit a treasury column, ending with an ellipsis and never splitting a
+     * surrogate pair.
+     *
+     * <p><b>Precondition:</b> limit is at least 2.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param text text to shorten, may be null
+     * @param limit maximum length, at least 2
+     * @return the text unchanged if it fits, otherwise a shortened copy no longer than limit
+     */
     private static String shorten(String text, int limit) {
         if (text == null || text.length() <= limit) {
             return text;
@@ -50,6 +61,12 @@ public record ExpenseSnapshotDTO(
     }
 
     /**
+     * Converts an expense entity to the internal snapshot sent to treasury-service.
+     *
+     * <p><b>Precondition:</b> e is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; the title and requester name fit treasury's column
+     * limits.</p>
+     *
      * @param e entity to copy
      * @return its internal view
      */

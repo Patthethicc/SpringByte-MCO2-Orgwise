@@ -28,6 +28,11 @@ public class OpenApiAggregationConfiguration {
      * Registers discovery-backed routes for the five known documents and adds the
      * same URLs to Swagger UI when it is enabled.
      *
+     * <p><b>Precondition:</b> builder is non-null; the five documented services are registered in
+     * Eureka under their service IDs.</p>
+     * <p><b>Postcondition:</b> GET /openapi/{service}.json proxies each service's /v3/api-docs, and
+     * Swagger UI lists those URLs if present.</p>
+     *
      * @param builder gateway route builder supplied by Spring
      * @param swaggerUi optional Swagger UI configuration
      * @return routes that serve the public portions of the downstream documents
@@ -55,6 +60,11 @@ public class OpenApiAggregationConfiguration {
     /**
      * Removes internal operations and sets the gateway origin as the OpenAPI
      * server. Swagger then sends Try it out requests through the public routes.
+     *
+     * <p><b>Precondition:</b> document is the decoded downstream body; it may be null or a
+     * non-OpenAPI error body.</p>
+     * <p><b>Postcondition:</b> An OpenAPI document has no internal paths and its server is the
+     * gateway origin; any other body is returned unchanged.</p>
      *
      * @param document decoded downstream body, which may be absent or an error document
      * @return the rewritten specification or the original response body

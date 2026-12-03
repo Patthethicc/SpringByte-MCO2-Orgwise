@@ -9,6 +9,9 @@ public class InsufficientFundsException extends RuntimeException {
     private final BigDecimal requested;
 
     /**
+     * <p><b>Precondition:</b> Both amounts are non-null.</p>
+     * <p><b>Postcondition:</b> The exception carries both amounts and maps to HTTP 422.</p>
+     *
      * @param available current balance
      * @param requested amount that was asked for
      */
@@ -19,12 +22,26 @@ public class InsufficientFundsException extends RuntimeException {
         this.requested = requested;
     }
 
-    /** @return the balance when the debit was refused */
+    /**
+     * Returns the balance when the debit was refused.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the balance when the debit was refused
+     */
     public BigDecimal getAvailable() {
         return available;
     }
 
-    /** @return the amount that was refused */
+    /**
+     * Returns the amount that was refused.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the amount that was refused
+     */
     public BigDecimal getRequested() {
         return requested;
     }

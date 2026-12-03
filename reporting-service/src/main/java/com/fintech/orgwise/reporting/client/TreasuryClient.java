@@ -9,7 +9,13 @@ import org.springframework.web.bind.annotation.GetMapping;
         path = "/api/v1/internal/treasury", fallbackFactory = TreasuryClientFallbackFactory.class)
 public interface TreasuryClient {
 
-    /** @return balance and completed transfer amounts from Treasury */
+    /**
+     * <p><b>Precondition:</b> A token is attached.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
+     * @return balance and completed transfer amounts from Treasury
+     */
     @GetMapping("/aggregate")
     TreasuryAggregateDTO getAggregate();
 }

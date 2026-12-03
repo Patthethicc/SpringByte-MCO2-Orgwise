@@ -13,6 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class GlobalExceptionHandler extends com.fintech.orgwise.common.exception.GlobalExceptionHandler {
 
     /**
+     * <p><b>Precondition:</b> error and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 502 error body; no snapshot is used.</p>
+     *
      * @param error rejection received from an upstream API
      * @param request request to the report API
      * @return 502 when the source returns an unexpected redirect or client error

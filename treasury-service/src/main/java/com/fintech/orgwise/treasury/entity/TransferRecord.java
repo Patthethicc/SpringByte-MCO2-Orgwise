@@ -89,10 +89,26 @@ public class TransferRecord {
 
     private Instant completedAt;
 
-    /** Required by JPA. */
+    /**
+     * Required by JPA.
+     *
+     * <p><b>Precondition:</b> Called only by JPA when loading a row.</p>
+     * <p><b>Postcondition:</b> An empty instance exists for JPA to populate.</p>
+     */
     protected TransferRecord() {
     }
 
+    /**
+     * Creates a new PENDING transfer from a builder.
+     *
+     * <p><b>Precondition:</b> b is non-null.</p>
+     * <p><b>Postcondition:</b> The transfer is PENDING with a new random reference and creation
+     * time now.</p>
+     *
+     * @param b builder holding the transfer's values
+     * @throws IllegalArgumentException if the expense ID or disbursing username is missing or the
+     *     amount is not positive
+     */
     private TransferRecord(Builder b) {
         if (b.expenseId == null) {
             throw new IllegalArgumentException("expenseId is required");
@@ -120,6 +136,9 @@ public class TransferRecord {
     /**
      * Starts building a new {@link TransferStatus#PENDING} transfer.
      *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns a new empty builder; no state changes.</p>
+     *
      * @return a fresh builder
      */
     public static Builder builder() {
@@ -128,6 +147,10 @@ public class TransferRecord {
 
     /**
      * Marks the saga as finished successfully. Calling it on a completed transfer does nothing.
+     *
+     * <p><b>Precondition:</b> The transfer is PENDING or already COMPLETED, and expense-service
+     * confirmed step 2.</p>
+     * <p><b>Postcondition:</b> The transfer is COMPLETED with a completion time.</p>
      *
      * @throws IllegalStateException if the transfer already failed
      */
@@ -144,6 +167,11 @@ public class TransferRecord {
 
     /**
      * Marks the saga as compensated. Calling it on a failed transfer does nothing.
+     *
+     * <p><b>Precondition:</b> The transfer is PENDING or already FAILED, and its amount has been
+     * refunded.</p>
+     * <p><b>Postcondition:</b> The transfer is FAILED with a reason, a completion time and the
+     * given revertPending flag.</p>
      *
      * @param reason        why the transfer failed (truncated to {@value #MAX_REASON_LENGTH} chars)
      * @param revertPending {@code true} if expense-service still has to confirm its revert
@@ -165,6 +193,9 @@ public class TransferRecord {
     /**
      * Records that expense-service confirmed the revert of a failed transfer.
      *
+     * <p><b>Precondition:</b> The transfer is FAILED and expense-service confirmed the revert.</p>
+     * <p><b>Postcondition:</b> revertPending is false.</p>
+     *
      * @throws IllegalStateException if the transfer is not {@link TransferStatus#FAILED}
      */
     public void confirmRevert() {
@@ -174,6 +205,15 @@ public class TransferRecord {
         revertPending = false;
     }
 
+    /**
+     * Fits a failure reason into its column.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param reason the reason, may be null
+     * @return the reason cut to the maximum length, or "Unknown failure" if blank
+     */
     private static String truncate(String reason) {
         if (reason == null || reason.isBlank()) {
             return "Unknown failure";
@@ -181,92 +221,219 @@ public class TransferRecord {
         return reason.length() <= MAX_REASON_LENGTH ? reason : reason.substring(0, MAX_REASON_LENGTH);
     }
 
+    /**
+     * Refreshes the update time before each insert or update.
+     *
+     * <p><b>Precondition:</b> Called by JPA.</p>
+     * <p><b>Postcondition:</b> updatedAt is now.</p>
+     */
     @PrePersist
     @PreUpdate
     void touch() {
         updatedAt = Instant.now();
     }
 
-    /** @return database identifier */
+    /**
+     * Returns the database identifier.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return database identifier
+     */
     public Long getId() {
         return id;
     }
 
-    /** @return unique, idempotency key shared with expense-service */
+    /**
+     * Returns the transfer reference, which is also the idempotency key sent to expense-service.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return unique, idempotency key shared with expense-service
+     */
     public String getReference() {
         return reference;
     }
 
-    /** @return ID of the expense in expense-service */
+    /**
+     * Returns the paid expense's ID.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return ID of the expense in expense-service
+     */
     public Long getExpenseId() {
         return expenseId;
     }
 
-    /** @return ID of the event in event-service, or {@code null} */
+    /**
+     * Returns the event the expense belongs to.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return ID of the event in event-service, or {@code null}
+     */
     public Long getEventId() {
         return eventId;
     }
 
-    /** @return snapshot of the expense title */
+    /**
+     * Returns the expense title copied at disbursement time.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return snapshot of the expense title
+     */
     public String getExpenseTitle() {
         return expenseTitle;
     }
 
-    /** @return amount paid out */
+    /**
+     * Returns the amount paid out.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return amount paid out
+     */
     public BigDecimal getAmount() {
         return amount;
     }
 
-    /** @return officer ID of the requester being paid */
+    /**
+     * Returns the officer ID of the person paid.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return officer ID of the requester being paid
+     */
     public Long getRecipientId() {
         return recipientId;
     }
 
-    /** @return snapshot of the requester's name */
+    /**
+     * Returns the recipient's name copied at disbursement time.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return snapshot of the requester's name
+     */
     public String getRecipientName() {
         return recipientName;
     }
 
-    /** @return officer ID of the finance head who disbursed */
+    /**
+     * Returns the officer ID of the finance head who disbursed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return officer ID of the finance head who disbursed
+     */
     public Long getDisbursedById() {
         return disbursedById;
     }
 
-    /** @return username of the finance head who disbursed */
+    /**
+     * Returns the username of the finance head who disbursed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return username of the finance head who disbursed
+     */
     public String getDisbursedByUsername() {
         return disbursedByUsername;
     }
 
-    /** @return current saga status */
+    /**
+     * Returns the saga status.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return current saga status
+     */
     public TransferStatus getStatus() {
         return status;
     }
 
-    /** @return failure reason, or {@code null} if not failed */
+    /**
+     * Returns why the transfer failed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return failure reason, or {@code null} if not failed
+     */
     public String getFailureReason() {
         return failureReason;
     }
 
-    /** @return whether an expense-side revert still has to be confirmed */
+    /**
+     * Tells whether expense-service still has to confirm its revert.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return whether an expense-side revert still has to be confirmed
+     */
     public boolean isRevertPending() {
         return revertPending;
     }
 
-    /** @return creation time */
+    /**
+     * Returns when the transfer was created.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return creation time
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @return last update time */
+    /**
+     * Returns when the transfer last changed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return last update time
+     */
     public Instant getUpdatedAt() {
         return updatedAt;
     }
 
-    /** @return time the saga finished (completed or failed), or {@code null} */
+    /**
+     * Returns when the saga finished.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return time the saga finished (completed or failed), or {@code null}
+     */
     public Instant getCompletedAt() {
         return completedAt;
     }
 
+    /**
+     * Two transfers are equal when they have the same reference.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param o object to compare
+     * @return true if o is a TransferRecord with the same reference
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -278,6 +445,14 @@ public class TransferRecord {
         return Objects.equals(reference, other.reference);
     }
 
+    /**
+     * Returns a hash based on the reference.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the reference's hash code
+     */
     @Override
     public int hashCode() {
         return Objects.hashCode(reference);
@@ -294,52 +469,122 @@ public class TransferRecord {
         private Long disbursedById;
         private String disbursedByUsername;
 
+        /**
+         * Creates an empty builder; use TransferRecord.builder().
+         *
+         * <p><b>Precondition:</b> None.</p>
+         * <p><b>Postcondition:</b> All fields are unset.</p>
+         */
         private Builder() {
         }
 
-        /** @param v expense ID @return this builder */
+        /**
+         * Sets the expense being paid.
+         *
+         * <p><b>Precondition:</b> v is non-null before build() is called.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v expense ID
+         * @return this builder
+         */
         public Builder expenseId(Long v) {
             this.expenseId = v;
             return this;
         }
 
-        /** @param v event ID @return this builder */
+        /**
+         * Sets the event the expense belongs to.
+         *
+         * <p><b>Precondition:</b> None; v may be null.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v event ID
+         * @return this builder
+         */
         public Builder eventId(Long v) {
             this.eventId = v;
             return this;
         }
 
-        /** @param v expense title snapshot @return this builder */
+        /**
+         * Sets the expense title snapshot.
+         *
+         * <p><b>Precondition:</b> v is at most 200 characters.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v expense title snapshot
+         * @return this builder
+         */
         public Builder expenseTitle(String v) {
             this.expenseTitle = v;
             return this;
         }
 
-        /** @param v amount @return this builder */
+        /**
+         * Sets the amount to pay.
+         *
+         * <p><b>Precondition:</b> v is positive before build() is called.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v amount
+         * @return this builder
+         */
         public Builder amount(BigDecimal v) {
             this.amount = v;
             return this;
         }
 
-        /** @param v recipient officer ID @return this builder */
+        /**
+         * Sets the officer being paid.
+         *
+         * <p><b>Precondition:</b> None.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v recipient officer ID
+         * @return this builder
+         */
         public Builder recipientId(Long v) {
             this.recipientId = v;
             return this;
         }
 
-        /** @param v recipient name snapshot @return this builder */
+        /**
+         * Sets the recipient name snapshot.
+         *
+         * <p><b>Precondition:</b> v is at most 100 characters.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v recipient name snapshot
+         * @return this builder
+         */
         public Builder recipientName(String v) {
             this.recipientName = v;
             return this;
         }
 
-        /** @param v disbursing officer ID @return this builder */
+        /**
+         * Sets the disbursing officer's ID.
+         *
+         * <p><b>Precondition:</b> None; v is null for system calls.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v disbursing officer ID
+         * @return this builder
+         */
         public Builder disbursedById(Long v) {
             this.disbursedById = v;
             return this;
         }
 
-        /** @param v disbursing officer username @return this builder */
+        /**
+         * Sets the disbursing officer's username.
+         *
+         * <p><b>Precondition:</b> v is non-blank before build() is called.</p>
+         * <p><b>Postcondition:</b> The builder holds the value.</p>
+         *
+         * @param v disbursing officer username
+         * @return this builder
+         */
         public Builder disbursedByUsername(String v) {
             this.disbursedByUsername = v;
             return this;
@@ -347,6 +592,11 @@ public class TransferRecord {
 
         /**
          * Builds the transfer.
+         *
+         * <p><b>Precondition:</b> The expense ID, a positive amount and the disbursing username are
+         * set.</p>
+         * <p><b>Postcondition:</b> Returns a new, unsaved PENDING transfer; the builder is
+         * unchanged.</p>
          *
          * @return a new PENDING transfer with a random reference
          * @throws IllegalArgumentException if required fields are missing or the amount is not positive

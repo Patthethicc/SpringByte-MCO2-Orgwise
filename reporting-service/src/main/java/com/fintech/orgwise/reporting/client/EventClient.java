@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface EventClient {
 
     /**
+     * <p><b>Precondition:</b> page is zero or more and size is positive; the caller's token is
+     * forwarded.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
      * @param page zero-based page number
      * @param size number of events to request, up to 100
      * @return one page of events readable by the caller
@@ -23,6 +28,10 @@ public interface EventClient {
                                                               @RequestParam("size") int size);
 
     /**
+     * <p><b>Precondition:</b> id is positive; the caller's token is forwarded.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; a 404 becomes
+     * ResourceNotFoundException.</p>
+     *
      * @param id positive event ID
      * @return the event name and budget, or a 404 from Event for an unknown ID
      */

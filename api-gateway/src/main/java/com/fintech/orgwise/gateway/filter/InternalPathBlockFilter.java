@@ -24,6 +24,10 @@ public class InternalPathBlockFilter implements WebFilter {
      * Checks the decoded URL path for an internal segment, including one with path parameters.
      * Completes these requests locally with 404 and passes all other requests to the next filter.
      *
+     * <p><b>Precondition:</b> exchange and chain are non-null.</p>
+     * <p><b>Postcondition:</b> A request whose path has an internal segment is answered with 404
+     * and never routed; any other request continues unchanged.</p>
+     *
      * @param exchange current request and response
      * @param chain filters and handlers after this check
      * @return completion of the rejection or the remaining filter chain
@@ -39,6 +43,10 @@ public class InternalPathBlockFilter implements WebFilter {
 
     /**
      * Checks whether an application path has an internal-service segment.
+     *
+     * <p><b>Precondition:</b> path is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; the result is true for any path containing an
+     * "internal" segment, in any letter case.</p>
      *
      * @param path decoded HTTP path or OpenAPI path template
      * @return true if the path contains an internal segment

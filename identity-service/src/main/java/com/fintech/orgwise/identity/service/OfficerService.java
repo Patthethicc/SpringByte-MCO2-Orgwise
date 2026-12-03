@@ -29,6 +29,9 @@ public class OfficerService {
     private final PasswordEncoder passwordEncoder;
 
     /**
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to manage the officer directory.</p>
+     *
      * @param officerRepository officer persistence
      * @param passwordEncoder   BCrypt encoder
      */
@@ -38,6 +41,11 @@ public class OfficerService {
     }
 
     /**
+     * Returns one officer by ID.
+     *
+     * <p><b>Precondition:</b> id is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param id officer ID
      * @return the officer
      * @throws ResourceNotFoundException if no officer has that ID
@@ -48,6 +56,11 @@ public class OfficerService {
     }
 
     /**
+     * Returns one officer by login name, ignoring case.
+     *
+     * <p><b>Precondition:</b> username is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param username login name, any case
      * @return the officer
      * @throws ResourceNotFoundException if no officer has that username
@@ -58,6 +71,11 @@ public class OfficerService {
     }
 
     /**
+     * Returns the profile of the officer identified by a token's subject.
+     *
+     * <p><b>Precondition:</b> username is the subject of a validated token.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param username JWT subject
      * @return the signed-in officer
      * @throws ResourceNotFoundException if the account disappeared
@@ -69,6 +87,9 @@ public class OfficerService {
 
     /**
      * Searches the directory with optional filters.
+     *
+     * <p><b>Precondition:</b> pageable is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param search  case-insensitive fragment of username, full name or email; may be null
      * @param role    role filter; may be null
@@ -99,6 +120,10 @@ public class OfficerService {
     /**
      * Admin-only creation with an explicit role.
      *
+     * <p><b>Precondition:</b> The caller is an ADMIN; request passed bean validation.</p>
+     * <p><b>Postcondition:</b> A new active officer with the requested role, lower-cased username
+     * and email, and a BCrypt password is saved.</p>
+     *
      * @param request officer data
      * @return the created officer
      * @throws BusinessRuleException if the username or email is already taken
@@ -115,6 +140,10 @@ public class OfficerService {
 
     /**
      * Changes another officer's role.
+     *
+     * <p><b>Precondition:</b> The caller is an ADMIN; role is non-null.</p>
+     * <p><b>Postcondition:</b> The officer holds the new role and at least one active admin still
+     * exists; an unchanged role saves nothing.</p>
      *
      * @param id             officer to change
      * @param role           new role
@@ -140,6 +169,10 @@ public class OfficerService {
 
     /**
      * Activates or deactivates another officer. Deactivation keeps the row for audit history.
+     *
+     * <p><b>Precondition:</b> The caller is an ADMIN.</p>
+     * <p><b>Postcondition:</b> The officer has the requested state, the actor is still active, and
+     * at least one active admin still exists.</p>
      *
      * @param id            officer to change
      * @param active        desired state
@@ -168,16 +201,46 @@ public class OfficerService {
         return OfficerDTO.from(officerRepository.save(target));
     }
 
+    /**
+     * Loads an officer by ID or fails with 404.
+     *
+     * <p><b>Precondition:</b> id is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param id officer ID
+     * @return the officer
+     * @throws ResourceNotFoundException if no officer has that ID
+     */
     private Officer findById(Long id) {
         return officerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Officer " + id + " not found"));
     }
 
+    /**
+     * Loads an officer by login name or fails with 404.
+     *
+     * <p><b>Precondition:</b> username is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param username login name, any case
+     * @return the officer
+     * @throws ResourceNotFoundException if no officer has that username
+     */
     private Officer findByUsername(String username) {
         return officerRepository.findByUsernameIgnoreCase(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Officer '" + username + "' not found"));
     }
 
+    /**
+     * Rejects a username or email that is already taken.
+     *
+     * <p><b>Precondition:</b> Both values are already normalised.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param username normalised username
+     * @param email normalised email
+     * @throws BusinessRuleException if either value is already in use
+     */
     private void requireUnique(String username, String email) {
         if (officerRepository.existsByUsernameIgnoreCase(username)) {
             throw new BusinessRuleException("Username '" + username + "' is already taken");
@@ -187,10 +250,28 @@ public class OfficerService {
         }
     }
 
+    /**
+     * Trims and lower-cases a username so uniqueness checks ignore case and spacing.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param username raw username, may be null
+     * @return the normalised username, or an empty string for null
+     */
     private static String normaliseUsername(String username) {
         return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Trims and lower-cases an email address so uniqueness checks ignore case and spacing.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param email raw email, may be null
+     * @return the normalised email, or an empty string for null
+     */
     private static String normaliseEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }

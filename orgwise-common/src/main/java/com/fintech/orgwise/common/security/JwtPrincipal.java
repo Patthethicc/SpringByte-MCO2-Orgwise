@@ -14,6 +14,9 @@ public record JwtPrincipal(Long officerId, String username, String role) {
      * Checks whether this principal has any of the given roles. Comparison is case-insensitive
      * and accepts names with or without the {@code ROLE_} prefix.
      *
+     * <p><b>Precondition:</b> None; null candidates and a null role are allowed.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param candidates role names to accept
      * @return {@code true} if this principal has one of them
      */
@@ -33,6 +36,15 @@ public record JwtPrincipal(Long officerId, String username, String role) {
         return false;
     }
 
+    /**
+     * Uses the username as the principal's text form, so logs and Spring Security show who is
+     * acting.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the JWT subject
+     */
     @Override
     public String toString() {
         return username;

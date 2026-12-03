@@ -7,6 +7,9 @@ package com.fintech.orgwise.treasury.exception;
 public class BusinessRuleException extends RuntimeException {
 
     /**
+     * <p><b>Precondition:</b> message is safe to show to the caller.</p>
+     * <p><b>Postcondition:</b> The exception carries the message and maps to HTTP 409.</p>
+     *
      * @param message human-readable description of the broken rule
      */
     public BusinessRuleException(String message) {

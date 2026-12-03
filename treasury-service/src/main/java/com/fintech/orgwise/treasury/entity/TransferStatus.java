@@ -23,6 +23,9 @@ public enum TransferStatus {
     /**
      * Tells whether a transfer in this status blocks a new disbursement of the same expense.
      *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return {@code true} for {@link #PENDING} and {@link #COMPLETED}
      */
     public boolean isActive() {

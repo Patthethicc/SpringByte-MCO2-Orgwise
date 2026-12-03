@@ -31,6 +31,9 @@ public class OfficerController {
     private final OfficerService officerService;
 
     /**
+     * <p><b>Precondition:</b> officerService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve the profile endpoint.</p>
+     *
      * @param officerService officer directory
      */
     public OfficerController(OfficerService officerService) {
@@ -39,6 +42,9 @@ public class OfficerController {
 
     /**
      * {@code GET /api/v1/officers/me}: the signed-in officer's profile.
+     *
+     * <p><b>Precondition:</b> The caller has a valid bearer token.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @return 200 with the officer
      */

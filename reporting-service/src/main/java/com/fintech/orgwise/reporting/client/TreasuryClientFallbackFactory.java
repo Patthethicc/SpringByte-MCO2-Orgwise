@@ -8,6 +8,9 @@ import org.springframework.stereotype.Component;
 public class TreasuryClientFallbackFactory implements FallbackFactory<TreasuryClient> {
 
     /**
+     * <p><b>Precondition:</b> None; cause may be null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param cause failed Treasury call
      * @return fallback client that reports the failure without fabricating totals
      */

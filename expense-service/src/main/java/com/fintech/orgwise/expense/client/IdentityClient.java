@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.*;
 public interface IdentityClient {
 
     /**
+     * Reads an officer's current role and status from identity-service.
+     *
+     * <p><b>Precondition:</b> username is non-null; the caller's bearer token is forwarded.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; during an outage the fallback
+     * returns null.</p>
+     *
      * @param username officer username
      * @return the officer, or null when identity-service is unavailable
      */

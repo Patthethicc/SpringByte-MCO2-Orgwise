@@ -38,6 +38,9 @@ public class TreasuryController {
     private final TransferService transferService;
 
     /**
+     * <p><b>Precondition:</b> transferService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve treasury endpoints.</p>
+     *
      * @param transferService ledger queries
      */
     public TreasuryController(TransferService transferService) {
@@ -46,6 +49,9 @@ public class TreasuryController {
 
     /**
      * {@code GET /api/v1/treasury}: current balance. Finance head, president, admin.
+     *
+     * <p><b>Precondition:</b> The caller is a FINANCE_HEAD, PRESIDENT or ADMIN.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @return the main treasury account
      */
@@ -59,6 +65,9 @@ public class TreasuryController {
     /**
      * {@code GET /api/v1/treasury/disbursable}: approved expenses without an active transfer.
      * Finance head only. Returns 503 when expense-service is down.
+     *
+     * <p><b>Precondition:</b> The caller is a FINANCE_HEAD.</p>
+     * <p><b>Postcondition:</b> No state changes; an expense-service outage results in 503.</p>
      *
      * @return expenses that can be disbursed now
      */

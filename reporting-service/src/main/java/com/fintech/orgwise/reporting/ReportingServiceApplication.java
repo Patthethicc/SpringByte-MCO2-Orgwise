@@ -20,6 +20,10 @@ public class ReportingServiceApplication {
     /**
      * Starts the reporting application.
      *
+     * <p><b>Precondition:</b> MySQL schema orgwise_reporting is reachable with the reporting user;
+     * jwt.secret is configured.</p>
+     * <p><b>Postcondition:</b> reporting-service is listening and registered with Eureka.</p>
+     *
      * @param args Spring Boot command-line arguments
      */
     public static void main(String[] args) {

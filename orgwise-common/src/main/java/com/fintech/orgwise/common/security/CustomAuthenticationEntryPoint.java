@@ -20,12 +20,27 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     private final ObjectMapper objectMapper;
 
     /**
+     * <p><b>Precondition:</b> objectMapper is non-null.</p>
+     * <p><b>Postcondition:</b> The entry point is ready to write JSON 401 responses.</p>
+     *
      * @param objectMapper JSON writer
      */
     public CustomAuthenticationEntryPoint(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Answers a request with no valid bearer token with a JSON 401 body.
+     *
+     * <p><b>Precondition:</b> The response has not been committed.</p>
+     * <p><b>Postcondition:</b> The response is committed with status 401 and an ErrorResponseDTO
+     * body.</p>
+     *
+     * @param request the rejected request
+     * @param response the response to write
+     * @param ex the authentication failure
+     * @throws IOException if the response body cannot be written
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
@@ -35,6 +50,11 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
 
     /**
      * Writes a JSON {@link ErrorResponseDTO}. Shared with {@link CustomAccessDeniedHandler}.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null and the response has not been
+     * committed.</p>
+     * <p><b>Postcondition:</b> The response has the given status, JSON content type and an
+     * ErrorResponseDTO body.</p>
      *
      * @param mapper   JSON writer
      * @param response servlet response

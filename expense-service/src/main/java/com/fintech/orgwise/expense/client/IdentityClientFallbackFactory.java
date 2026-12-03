@@ -17,6 +17,17 @@ public class IdentityClientFallbackFactory implements FallbackFactory<IdentityCl
 
     private static final Logger log = LoggerFactory.getLogger(IdentityClientFallbackFactory.class);
 
+    /**
+     * Builds the fallback for identity-service calls. Real answers (404, 401, 403) are kept; an
+     * outage returns null so the caller can rely on the verified JWT.
+     *
+     * <p><b>Precondition:</b> cause is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; the outage is logged at WARN when the returned
+     * client is called.</p>
+     *
+     * @param cause the failure that triggered the fallback
+     * @return a client that throws for real answers and returns null for an outage
+     */
     @Override
     public IdentityClient create(Throwable cause) {
         return username -> {

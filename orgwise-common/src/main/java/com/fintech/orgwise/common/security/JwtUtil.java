@@ -39,6 +39,10 @@ public class JwtUtil {
     private final Duration serviceTtl;
 
     /**
+     * <p><b>Precondition:</b> secret is valid Base64 of at least 32 bytes; both lifetimes are
+     * positive.</p>
+     * <p><b>Postcondition:</b> The utility can sign and verify tokens with the shared key.</p>
+     *
      * @param secret     Base64-encoded HMAC secret shared by all services
      * @param defaultTtl lifetime of user tokens
      * @param serviceTtl lifetime of service tokens
@@ -55,6 +59,10 @@ public class JwtUtil {
     /**
      * Mints a user token with the default lifetime.
      *
+     * <p><b>Precondition:</b> username and role are non-blank.</p>
+     * <p><b>Postcondition:</b> Returns a signed token that expires after the default lifetime; no
+     * state changes.</p>
+     *
      * @param username  JWT subject
      * @param role      role name, with or without {@code ROLE_}
      * @param officerId officer ID, may be {@code null}
@@ -66,6 +74,10 @@ public class JwtUtil {
 
     /**
      * Mints a user token with an explicit lifetime.
+     *
+     * <p><b>Precondition:</b> username and role are non-blank and ttl is positive.</p>
+     * <p><b>Postcondition:</b> Returns a signed token carrying sub, role and, when given,
+     * officerId; no state changes.</p>
      *
      * @param username  JWT subject
      * @param role      role name, with or without {@code ROLE_}
@@ -97,6 +109,10 @@ public class JwtUtil {
     /**
      * Mints a short-lived token for work that has no user behind it.
      *
+     * <p><b>Precondition:</b> serviceName is non-blank.</p>
+     * <p><b>Postcondition:</b> Returns a signed SERVICE token that expires after the service
+     * lifetime; no state changes.</p>
+     *
      * @param serviceName subject of the token, normally {@code spring.application.name}
      * @return a compact JWT with role {@link Roles#SERVICE}
      * @throws IllegalArgumentException if the service name is blank
@@ -118,6 +134,9 @@ public class JwtUtil {
     /**
      * Parses and verifies a token (signature and expiry).
      *
+     * <p><b>Precondition:</b> token is a compact JWT without the Bearer prefix.</p>
+     * <p><b>Postcondition:</b> No state changes; the returned principal has a normalised role.</p>
+     *
      * @param token compact JWT without the {@code Bearer } prefix
      * @return the caller described by the token
      * @throws JwtException             if the token is invalid, expired or tampered with
@@ -137,6 +156,11 @@ public class JwtUtil {
     }
 
     /**
+     * Returns the lifetime used for user tokens.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return lifetime of a normal user token
      */
     public Duration defaultTtl() {
@@ -144,17 +168,42 @@ public class JwtUtil {
     }
 
     /**
+     * Returns the lifetime used for service tokens.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return lifetime of a service token
      */
     public Duration serviceTtl() {
         return serviceTtl;
     }
 
+    /**
+     * Upper-cases a role name and removes a leading ROLE_ prefix.
+     *
+     * <p><b>Precondition:</b> role is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param role role name as given
+     * @return the role without the prefix
+     */
     private static String normaliseRole(String role) {
         String normalised = role.trim().toUpperCase(Locale.ROOT);
         return normalised.startsWith(BEARER_PREFIX) ? normalised.substring(BEARER_PREFIX.length()) : normalised;
     }
 
+    /**
+     * Checks that a configured lifetime is positive.
+     *
+     * <p><b>Precondition:</b> name is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param value lifetime to check
+     * @param name property name used in the error message
+     * @return the same lifetime
+     * @throws IllegalArgumentException if the lifetime is null, zero or negative
+     */
     private static Duration requirePositive(Duration value, String name) {
         if (value == null || value.isZero() || value.isNegative()) {
             throw new IllegalArgumentException(name + " must be positive");
@@ -162,6 +211,15 @@ public class JwtUtil {
         return value;
     }
 
+    /**
+     * Reads the officerId claim, which may arrive as a number or a numeric string.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param value raw claim value
+     * @return the officer ID, or null if the claim is missing or not numeric
+     */
     private static Long toLong(Object value) {
         if (value instanceof Number number) {
             return number.longValue();

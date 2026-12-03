@@ -32,6 +32,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     /**
+     * Builds the stateless security chain: health and API docs are public; every other request
+     * needs a valid JWT.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> Unauthenticated calls get a JSON 401 and forbidden calls a JSON
+     * 403.</p>
+     *
      * @param http                 security builder
      * @param jwtFilter            JWT validation filter
      * @param entryPoint           JSON 401 writer
@@ -62,6 +69,9 @@ public class SecurityConfig {
      * Stops Spring Boot from also registering the JWT filter as a plain servlet filter; it must
      * only run inside the security chain, after the security context has been set up.
      *
+     * <p><b>Precondition:</b> jwtFilter is non-null.</p>
+     * <p><b>Postcondition:</b> The filter runs only inside the security chain.</p>
+     *
      * @param jwtFilter the JWT filter bean
      * @return a disabled registration
      */
@@ -75,6 +85,9 @@ public class SecurityConfig {
     /**
      * Empty user store: authentication is JWT-only. Declaring it stops Spring Boot from
      * creating a default user with a generated password.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No form or basic login is possible.</p>
      *
      * @return a user store with no users
      */

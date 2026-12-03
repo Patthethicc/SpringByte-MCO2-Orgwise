@@ -40,6 +40,9 @@ public class ReportService {
     private final SnapshotService snapshots;
 
     /**
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to build reports.</p>
+     *
      * @param eventClient source of planned budgets
      * @param expenseClient source of approved unpaid amounts
      * @param treasuryClient source of cash balance and completed disbursements
@@ -55,6 +58,10 @@ public class ReportService {
 
     /**
      * Refreshes the organization report after the caller has been authorized.
+     *
+     * <p><b>Precondition:</b> The caller is authorized to read reports.</p>
+     * <p><b>Postcondition:</b> Either a complete fresh summary was saved as a new snapshot, or no
+     * snapshot was written and the latest saved summary is returned marked stale.</p>
      *
      * @return fresh figures or the latest complete summary from a previous read
      * @throws ServiceUnavailableException when a dependency is down and no summary exists
@@ -91,6 +98,10 @@ public class ReportService {
     /**
      * Refreshes a report for one event after the caller has been authorized.
      *
+     * <p><b>Precondition:</b> The caller is authorized to read reports.</p>
+     * <p><b>Postcondition:</b> Either a complete fresh report was saved as a new snapshot for this
+     * event, or no snapshot was written and the latest saved one is returned marked stale.</p>
+     *
      * @param eventId positive event ID
      * @return fresh figures or the latest complete report for this event
      * @throws IllegalArgumentException if the event ID is not positive
@@ -123,7 +134,16 @@ public class ReportService {
         return report;
     }
 
-    /** @return every page of valid event budgets ordered by event ID */
+    /**
+     * Reads every page of event budgets and checks the set is complete.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes; the list has no duplicate IDs and matches the
+     * reported total.</p>
+     *
+     * @return every page of valid event budgets ordered by event ID
+     * @throws ServiceUnavailableException if any page is missing, inconsistent or invalid
+     */
     private List<EventBudgetDTO> getEvents() {
         PageResponseDTO<EventBudgetDTO> firstPage = getEventPage(0);
         List<EventBudgetDTO> events = new ArrayList<>(firstPage.content());
@@ -144,8 +164,14 @@ public class ReportService {
     }
 
     /**
+     * Reads one page of event budgets and checks it is not truncated.
+     *
+     * <p><b>Precondition:</b> page is zero or more.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param page expected zero-based page index
      * @return one complete page of Event's budget data
+     * @throws ServiceUnavailableException if the page does not match the reported totals
      */
     private PageResponseDTO<EventBudgetDTO> getEventPage(int page) {
         PageResponseDTO<EventBudgetDTO> result = eventBody(eventClient.getEvents(page, EVENT_PAGE_SIZE));
@@ -162,8 +188,14 @@ public class ReportService {
     }
 
     /**
+     * Reads one event's approved but unpaid amount from expense-service.
+     *
+     * <p><b>Precondition:</b> eventId is positive.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param eventId positive event ID already verified with Event
      * @return approved but unpaid amount, or zero when this event has no approved expenses
+     * @throws ServiceUnavailableException if expense-service is down or returns invalid totals
      */
     private BigDecimal eventReservation(long eventId) {
         EventExpenseAggregate aggregate = expenseClient.getEventAggregate(eventId);
@@ -173,9 +205,16 @@ public class ReportService {
     }
 
     /**
+     * Computes approved minus disbursed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes; the result is zero or more.</p>
+     *
      * @param approved value including expenses already marked disbursed by Expense
      * @param disbursed amount already marked disbursed by Expense
      * @return approved unpaid commitments
+     * @throws ServiceUnavailableException if either amount is missing or negative, or disbursed
+     *     exceeds approved
      */
     private static BigDecimal approvedUnpaid(BigDecimal approved, BigDecimal disbursed) {
         requireComplete(hasAmount(approved) && hasAmount(disbursed)
@@ -183,7 +222,15 @@ public class ReportService {
         return approved.subtract(disbursed);
     }
 
-    /** @return validated organization amounts and rows from Treasury */
+    /**
+     * Reads and validates treasury totals.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return validated organization amounts and rows from Treasury
+     * @throws ServiceUnavailableException if treasury-service is down or returns invalid totals
+     */
     private TreasuryAggregateDTO getTreasury() {
         TreasuryAggregateDTO treasury = treasuryClient.getAggregate();
         requireComplete(treasury != null && hasAmount(treasury.balance()) && hasAmount(treasury.totalDisbursed())
@@ -192,8 +239,14 @@ public class ReportService {
     }
 
     /**
+     * Indexes completed disbursements by event.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param rows Treasury's list of event-linked completed disbursements
      * @return completed amounts indexed by event ID
+     * @throws ServiceUnavailableException if a row is invalid or an event appears twice
      */
     private static Map<Long, BigDecimal> disbursements(List<EventDisbursement> rows) {
         requireComplete(rows != null, "treasury-service");
@@ -207,16 +260,30 @@ public class ReportService {
     }
 
     /**
+     * Unwraps event-service's response envelope.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param response Event's public response envelope
      * @param <T> expected payload type
      * @return usable Event response body
+     * @throws ServiceUnavailableException if the response is missing, unsuccessful or empty
      */
     private static <T> T eventBody(ApiResponseDTO<T> response) {
         requireComplete(response != null && response.success() && response.data() != null, "event-service");
         return response.data();
     }
 
-    /** @param event event identity, name and budget to validate before joining its figures */
+    /**
+     * Validates an event's identity, name and budget.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param event event identity, name and budget to validate before joining its figures
+     * @throws ServiceUnavailableException if any field is missing or invalid
+     */
     private static void checkEvent(EventBudgetDTO event) {
         requireComplete(event != null && event.id() != null && event.id() > 0
                 && event.name() != null && !event.name().isBlank() && hasAmount(event.plannedBudget()),
@@ -224,6 +291,11 @@ public class ReportService {
     }
 
     /**
+     * Checks that a monetary value is usable.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param amount monetary value supplied by a source
      * @return true if the value is present and nonnegative
      */
@@ -232,6 +304,11 @@ public class ReportService {
     }
 
     /**
+     * Fails the refresh when source data is incomplete, which triggers the snapshot fallback.
+     *
+     * <p><b>Precondition:</b> source is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param valid whether the source provided a complete usable result
      * @param source name of the service supplying the result
      * @throws ServiceUnavailableException if any required report data is unavailable
@@ -242,7 +319,15 @@ public class ReportService {
         }
     }
 
-    /** @return timestamp at the same precision as the saved database value */
+    /**
+     * Returns the current time.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes; the value is truncated to microseconds to match
+     * the stored column.</p>
+     *
+     * @return timestamp at the same precision as the saved database value
+     */
     private static Instant generatedAt() {
         return Instant.now().truncatedTo(ChronoUnit.MICROS);
     }

@@ -10,6 +10,9 @@ public class AccountSecurity {
     private final ExpenseRepository expenses;
 
     /**
+     * <p><b>Precondition:</b> expenses is non-null.</p>
+     * <p><b>Postcondition:</b> The component is ready to check ownership.</p>
+     *
      * @param expenses expense storage
      */
     public AccountSecurity(ExpenseRepository expenses) {
@@ -17,6 +20,11 @@ public class AccountSecurity {
     }
 
     /**
+     * Checks whether a user requested an expense; used to block self-approval.
+     *
+     * <p><b>Precondition:</b> None; null arguments return false.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param id       expense ID
      * @param username user to check
      * @return whether the user requested this expense

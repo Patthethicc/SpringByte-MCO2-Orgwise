@@ -16,6 +16,11 @@ public class IdentityServiceApplication {
     /**
      * Starts identity-service on port 8081 by default.
      *
+     * <p><b>Precondition:</b> MySQL schema orgwise_identity is reachable with the identity user;
+     * jwt.secret is configured.</p>
+     * <p><b>Postcondition:</b> identity-service is listening, registered with Eureka, and the admin
+     * bootstrap has run.</p>
+     *
      * @param args command-line arguments
      */
     public static void main(String[] args) {

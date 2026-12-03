@@ -43,12 +43,20 @@ public class TreasuryAccount {
     @Column(nullable = false)
     private Instant updatedAt;
 
-    /** Required by JPA. */
+    /**
+     * Required by JPA.
+     *
+     * <p><b>Precondition:</b> Called only by JPA when loading a row.</p>
+     * <p><b>Postcondition:</b> An empty instance exists for JPA to populate.</p>
+     */
     protected TreasuryAccount() {
     }
 
     /**
      * Creates a new treasury account.
+     *
+     * <p><b>Precondition:</b> name and currency are non-blank; openingBalance is zero or more.</p>
+     * <p><b>Postcondition:</b> An unsaved account holds the opening balance.</p>
      *
      * @param name           display name, e.g. "Main Treasury"
      * @param openingBalance starting balance, must be zero or positive
@@ -74,6 +82,11 @@ public class TreasuryAccount {
     /**
      * Removes money from the treasury.
      *
+     * <p><b>Precondition:</b> The account row is locked with PESSIMISTIC_WRITE in the current
+     * transaction.</p>
+     * <p><b>Postcondition:</b> The balance is lower by amount and is still zero or more; on failure
+     * it is unchanged.</p>
+     *
      * @param amount strictly positive amount to remove
      * @throws IllegalArgumentException   if the amount is null, zero or negative
      * @throws InsufficientFundsException if the balance is lower than the amount
@@ -89,6 +102,10 @@ public class TreasuryAccount {
     /**
      * Adds money to the treasury (used by the compensating transaction).
      *
+     * <p><b>Precondition:</b> The account row is locked with PESSIMISTIC_WRITE in the current
+     * transaction.</p>
+     * <p><b>Postcondition:</b> The balance is higher by amount.</p>
+     *
      * @param amount strictly positive amount to add
      * @throws IllegalArgumentException if the amount is null, zero or negative
      */
@@ -97,43 +114,102 @@ public class TreasuryAccount {
         balance = balance.add(amount);
     }
 
+    /**
+     * Rejects an amount that is not strictly positive.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param amount amount to check
+     * @throws IllegalArgumentException if the amount is null, zero or negative
+     */
     private static void requirePositive(BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
     }
 
+    /**
+     * Refreshes the update time before each insert or update.
+     *
+     * <p><b>Precondition:</b> Called by JPA.</p>
+     * <p><b>Postcondition:</b> updatedAt is now.</p>
+     */
     @PrePersist
     @PreUpdate
     void touch() {
         updatedAt = Instant.now();
     }
 
-    /** @return database identifier */
+    /**
+     * Returns the database identifier.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return database identifier
+     */
     public Long getId() {
         return id;
     }
 
-    /** @return display name of the account */
+    /**
+     * Returns the account's display name.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return display name of the account
+     */
     public String getName() {
         return name;
     }
 
-    /** @return current balance */
+    /**
+     * Returns the current balance.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return current balance
+     */
     public BigDecimal getBalance() {
         return balance;
     }
 
-    /** @return ISO-4217 currency code */
+    /**
+     * Returns the ISO-4217 currency code.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return ISO-4217 currency code
+     */
     public String getCurrency() {
         return currency;
     }
 
-    /** @return time of the last change */
+    /**
+     * Returns when the account last changed.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return time of the last change
+     */
     public Instant getUpdatedAt() {
         return updatedAt;
     }
 
+    /**
+     * Two accounts are equal when they are the same saved row.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param o object to compare
+     * @return true if o is a TreasuryAccount with the same non-null ID
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -145,6 +221,14 @@ public class TreasuryAccount {
         return id != null && Objects.equals(id, other.id);
     }
 
+    /**
+     * Returns a hash that stays stable before and after the entity is saved.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the class's hash code
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();

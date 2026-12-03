@@ -17,6 +17,9 @@ public class SnapshotService {
     private final ObjectMapper objectMapper;
 
     /**
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to save and load snapshots.</p>
+     *
      * @param repository reporting's snapshot store
      * @param objectMapper shared JSON codec
      */
@@ -27,6 +30,10 @@ public class SnapshotService {
 
     /**
      * Appends a complete report after all sources have returned usable data.
+     *
+     * <p><b>Precondition:</b> report is a complete report built from fresh data; type and
+     * generatedAt are non-null.</p>
+     * <p><b>Postcondition:</b> A new snapshot row exists; earlier snapshots are kept.</p>
      *
      * @param type report type
      * @param eventId positive event ID for an event report, null for a summary
@@ -39,6 +46,9 @@ public class SnapshotService {
 
     /**
      * Restores the latest persisted response for this report key.
+     *
+     * <p><b>Precondition:</b> type and reportClass are non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param type report type
      * @param eventId positive event ID for an event report, null for a summary

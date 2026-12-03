@@ -38,10 +38,20 @@ public class ReportSnapshot {
     @Column(nullable = false, updatable = false, columnDefinition = "LONGTEXT")
     private String payload;
 
+    /**
+     * Creates an empty snapshot for JPA.
+     *
+     * <p><b>Precondition:</b> Called only by JPA when loading a row.</p>
+     * <p><b>Postcondition:</b> An empty instance exists for JPA to populate.</p>
+     */
     protected ReportSnapshot() {
     }
 
     /**
+     * <p><b>Precondition:</b> reportType, generatedAt and payload are non-null; eventId is null
+     * only for a summary.</p>
+     * <p><b>Postcondition:</b> An unsaved, immutable snapshot holds the values.</p>
+     *
      * @param reportType report kind
      * @param eventId event ID for an event report, null for the organization summary
      * @param generatedAt original report generation time
@@ -54,7 +64,12 @@ public class ReportSnapshot {
         this.payload = payload;
     }
 
-    /** @return saved report data */
+    /**
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return saved report data
+     */
     public String getPayload() {
         return payload;
     }

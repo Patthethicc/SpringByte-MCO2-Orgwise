@@ -29,7 +29,13 @@ public record FinancialSummaryDTO(
         @Schema(description = "When this set of figures was assembled", example = "2026-12-02T10:15:30Z") Instant generatedAt,
         @Schema(description = "Whether a dependency failure required using a saved report", example = "false") boolean stale) {
 
-    /** @return the same figures and generation time marked as stale */
+    /**
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns a copy with stale set to true; this instance is
+     * unchanged.</p>
+     *
+     * @return the same figures and generation time marked as stale
+     */
     public FinancialSummaryDTO asStale() {
         return new FinancialSummaryDTO(treasuryBalance, currency, totalPlannedBudget,
                 totalDisbursed, totalReserved, events, generatedAt, true);

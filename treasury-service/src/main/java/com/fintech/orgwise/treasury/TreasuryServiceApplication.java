@@ -23,6 +23,11 @@ public class TreasuryServiceApplication {
     /**
      * Starts the treasury service.
      *
+     * <p><b>Precondition:</b> MySQL schema orgwise_treasury is reachable with the treasury user;
+     * jwt.secret is configured.</p>
+     * <p><b>Postcondition:</b> treasury-service is listening, registered with Eureka, and the
+     * treasury account exists.</p>
+     *
      * @param args command-line arguments passed to Spring Boot
      */
     public static void main(String[] args) {

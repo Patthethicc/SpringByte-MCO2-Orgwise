@@ -54,6 +54,9 @@ public class TransferController {
     private final TransferService transferService;
 
     /**
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve transfer endpoints.</p>
+     *
      * @param disbursementSaga saga orchestrator
      * @param transferService  ledger queries
      */
@@ -64,6 +67,11 @@ public class TransferController {
 
     /**
      * {@code POST /api/v1/transfers}: disburse an approved expense. Finance head only.
+     *
+     * <p><b>Precondition:</b> The caller is a FINANCE_HEAD; request passed bean validation.</p>
+     * <p><b>Postcondition:</b> The balance is debited by the expense amount and a COMPLETED
+     * transfer exists, or the balance is unchanged (or refunded) and the error names the FAILED
+     * transfer.</p>
      *
      * @param request the expense to pay
      * @return 201 with the COMPLETED transfer
@@ -78,6 +86,9 @@ public class TransferController {
 
     /**
      * {@code GET /api/v1/transfers}: the whole ledger, newest first. Finance head, president, admin.
+     *
+     * <p><b>Precondition:</b> The caller is a FINANCE_HEAD, PRESIDENT or ADMIN.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param status   optional status filter
      * @param pageable page and size ({@code ?page=0&size=20})
@@ -96,6 +107,9 @@ public class TransferController {
     /**
      * {@code GET /api/v1/transfers/me}: transfers paid to the caller. Any authenticated officer.
      *
+     * <p><b>Precondition:</b> The caller has a valid token carrying an officer ID.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param pageable page and size
      * @return a page of the caller's transfers
      */
@@ -109,6 +123,10 @@ public class TransferController {
 
     /**
      * {@code GET /api/v1/transfers/{reference}}: one transfer (privileged roles or its recipient).
+     *
+     * <p><b>Precondition:</b> The caller has a valid token.</p>
+     * <p><b>Postcondition:</b> No state changes; other officers' transfers are refused with 403
+     * unless the caller is privileged.</p>
      *
      * @param reference transfer reference
      * @return the transfer

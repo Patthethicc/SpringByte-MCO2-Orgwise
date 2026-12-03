@@ -20,6 +20,19 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /**
+     * Builds the stateless security chain: health and API docs are public; every other request
+     * needs a valid JWT.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> Unauthenticated calls get a JSON 401 and forbidden calls a JSON
+     * 403.</p>
+     *
+     * @param http security builder
+     * @param filter JWT authentication filter
+     * @return the filter chain
+     * @throws Exception if the chain cannot be built
+     */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter filter) throws Exception {
         return http
@@ -60,6 +73,15 @@ public class SecurityConfig {
             .build();
     }
 
+    /**
+     * Stops Spring Boot from also registering the JWT filter as a plain servlet filter.
+     *
+     * <p><b>Precondition:</b> f is non-null.</p>
+     * <p><b>Postcondition:</b> The filter runs only inside the security chain.</p>
+     *
+     * @param f the JWT filter bean
+     * @return a disabled registration
+     */
     @Bean
     FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter f) {
         var b = new FilterRegistrationBean<>(f);
@@ -67,6 +89,14 @@ public class SecurityConfig {
         return b;
     }
 
+    /**
+     * Provides an empty user store so Spring Boot does not create a default password user.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No form or basic login is possible.</p>
+     *
+     * @return a user store with no users
+     */
     @Bean
     UserDetailsService noUsers() {
         return new InMemoryUserDetailsManager();

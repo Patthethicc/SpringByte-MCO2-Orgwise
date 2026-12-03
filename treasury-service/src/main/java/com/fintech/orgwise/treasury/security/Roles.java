@@ -19,6 +19,12 @@ public final class Roles {
     /** Role of tokens minted by a service for service-to-service calls with no user behind them. */
     public static final String SERVICE = "SERVICE";
 
+    /**
+     * Prevents instantiation of this constants holder.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Never called.</p>
+     */
     private Roles() {
     }
 }

@@ -26,6 +26,13 @@ import java.util.List;
 public interface ExpenseClient {
 
     /**
+     * Saga step 0: reads the expense treasury is about to pay.
+     *
+     * <p><b>Precondition:</b> id is non-null; the caller's token or a service token is
+     * attached.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
      * @param id expense ID
      * @return the expense snapshot
      */
@@ -33,6 +40,12 @@ public interface ExpenseClient {
     ExpenseSnapshotDTO getExpense(@PathVariable("id") Long id);
 
     /**
+     * Lists expenses in one status, used for the approved queue.
+     *
+     * <p><b>Precondition:</b> status is a valid expense status; a token is attached.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
      * @param status expense status, e.g. {@code APPROVED}
      * @return expenses in that status
      */
@@ -41,6 +54,11 @@ public interface ExpenseClient {
 
     /**
      * Saga step 2: marks the expense {@code DISBURSED}. Idempotent on the transfer reference.
+     *
+     * <p><b>Precondition:</b> Treasury has already debited the balance and saved a PENDING transfer
+     * with this reference.</p>
+     * <p><b>Postcondition:</b> On success the expense is DISBURSED by this reference; on failure
+     * the saga compensates.</p>
      *
      * @param id      expense ID
      * @param command transfer reference and amount
@@ -52,6 +70,11 @@ public interface ExpenseClient {
     /**
      * Compensation: moves a {@code DISBURSED} expense back to {@code APPROVED} if (and only if) it
      * was disbursed by this reference. A no-op when the expense was never marked. Idempotent.
+     *
+     * <p><b>Precondition:</b> The transfer with this reference is being or has been
+     * compensated.</p>
+     * <p><b>Postcondition:</b> The expense is not DISBURSED by this reference, and the reference
+     * cannot disburse it later.</p>
      *
      * @param id      expense ID
      * @param command transfer reference and amount

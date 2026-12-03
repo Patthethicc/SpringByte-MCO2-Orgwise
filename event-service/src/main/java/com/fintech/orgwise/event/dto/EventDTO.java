@@ -21,6 +21,15 @@ public record EventDTO(
     @Digits(integer = 12, fraction = 2)
     BigDecimal plannedBudget
 ) {
+    /**
+     * Converts an event entity to its public representation.
+     *
+     * <p><b>Precondition:</b> e is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param e event to convert
+     * @return the event's data
+     */
     public static EventDTO from(Event e) {
         return new EventDTO(
             e.getId(),

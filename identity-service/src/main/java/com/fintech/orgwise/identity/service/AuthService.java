@@ -33,6 +33,9 @@ public class AuthService {
     private final CustomUserDetailsService userDetailsService;
 
     /**
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to register and sign in officers.</p>
+     *
      * @param officerRepository officer persistence
      * @param passwordEncoder   BCrypt encoder
      * @param jwtUtil           token issuer
@@ -48,6 +51,10 @@ public class AuthService {
 
     /**
      * Creates an {@code ASSOCIATE} account and signs the new officer in.
+     *
+     * <p><b>Precondition:</b> request passed bean validation.</p>
+     * <p><b>Postcondition:</b> An active ASSOCIATE with a lower-cased username and email and a
+     * BCrypt password is saved, and a token for it is returned.</p>
      *
      * @param request registration data
      * @return a JWT plus the created officer
@@ -70,6 +77,10 @@ public class AuthService {
 
     /**
      * Verifies the password and signs the officer in.
+     *
+     * <p><b>Precondition:</b> request passed bean validation.</p>
+     * <p><b>Postcondition:</b> No state changes; a token is returned only for an active officer
+     * with the right password.</p>
      *
      * @param request username and raw password
      * @return a JWT plus the officer
@@ -96,6 +107,11 @@ public class AuthService {
     }
 
     /**
+     * Returns the officer identified by a token's subject.
+     *
+     * <p><b>Precondition:</b> username is the subject of a validated token.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param username JWT subject
      * @return the signed-in officer
      * @throws ResourceNotFoundException if the account disappeared after the token was issued
@@ -107,15 +123,42 @@ public class AuthService {
         return OfficerDTO.from(officer);
     }
 
+    /**
+     * Signs a token for an officer and wraps it with the officer's data.
+     *
+     * <p><b>Precondition:</b> officer is saved and has an ID.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param officer saved officer to sign in
+     * @return the token, its type and lifetime, and the officer
+     */
     private LoginResponseDTO issueToken(Officer officer) {
         String token = jwtUtil.generateToken(officer.getUsername(), officer.getRole().name(), officer.getId());
         return new LoginResponseDTO(token, "Bearer", jwtUtil.defaultTtl().toSeconds(), OfficerDTO.from(officer));
     }
 
+    /**
+     * Trims and lower-cases a username so uniqueness checks ignore case and spacing.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param username raw username, may be null
+     * @return the normalised username, or an empty string for null
+     */
     private static String normaliseUsername(String username) {
         return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Trims and lower-cases an email address so uniqueness checks ignore case and spacing.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param email raw email, may be null
+     * @return the normalised email, or an empty string for null
+     */
     private static String normaliseEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }

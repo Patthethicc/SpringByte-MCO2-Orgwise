@@ -25,6 +25,12 @@ public class IdentityBootstrapConfiguration {
     private static final Logger log = LoggerFactory.getLogger(IdentityBootstrapConfiguration.class);
 
     /**
+     * Registers the start-up runner that seeds the first admin.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The returned runner calls bootstrap once the application has
+     * started.</p>
+     *
      * @param repository officer persistence
      * @param encoder    BCrypt encoder
      * @param properties bootstrap credentials
@@ -38,6 +44,10 @@ public class IdentityBootstrapConfiguration {
 
     /**
      * Seeds an admin when none exists.
+     *
+     * <p><b>Precondition:</b> All arguments are non-null and the officers table exists.</p>
+     * <p><b>Postcondition:</b> If enabled, no active admin exists, the username is free and the
+     * password is non-blank, exactly one active ADMIN is saved; otherwise nothing changes.</p>
      *
      * @param repository officer persistence
      * @param encoder    BCrypt encoder

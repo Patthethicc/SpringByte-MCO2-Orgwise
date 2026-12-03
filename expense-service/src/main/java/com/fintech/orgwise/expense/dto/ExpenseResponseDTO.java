@@ -60,6 +60,11 @@ public record ExpenseResponseDTO(
         @Schema(description = "Creation time", example = "2026-12-01T09:00:00") LocalDateTime createdAt) {
 
     /**
+     * Converts an expense entity to the view shown to users.
+     *
+     * <p><b>Precondition:</b> e is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param e entity to copy
      * @return its view
      */

@@ -15,6 +15,11 @@ public class OpenApiConfiguration {
     private static final String BEARER = "bearerAuth";
 
     /**
+     * Describes the treasury API for Swagger, with JWT bearer authentication on every operation.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns new OpenAPI metadata; no state changes.</p>
+     *
      * @return API description with JWT bearer authentication
      */
     @Bean

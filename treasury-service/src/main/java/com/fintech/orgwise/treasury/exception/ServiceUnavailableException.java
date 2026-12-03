@@ -10,6 +10,9 @@ package com.fintech.orgwise.treasury.exception;
 public class ServiceUnavailableException extends RuntimeException {
 
     /**
+     * <p><b>Precondition:</b> No money moved before throwing.</p>
+     * <p><b>Postcondition:</b> The exception carries the message and maps to HTTP 503.</p>
+     *
      * @param message human-readable message shown to the client
      */
     public ServiceUnavailableException(String message) {
@@ -17,6 +20,10 @@ public class ServiceUnavailableException extends RuntimeException {
     }
 
     /**
+     * <p><b>Precondition:</b> No money moved before throwing.</p>
+     * <p><b>Postcondition:</b> The exception carries the message and cause and maps to HTTP
+     * 503.</p>
+     *
      * @param message human-readable message shown to the client
      * @param cause   the underlying failure
      */

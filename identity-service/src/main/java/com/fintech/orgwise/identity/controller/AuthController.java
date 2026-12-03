@@ -44,6 +44,9 @@ public class AuthController {
     private final AuthService authService;
 
     /**
+     * <p><b>Precondition:</b> authService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve authentication endpoints.</p>
+     *
      * @param authService registration, login and JWT issuance
      */
     public AuthController(AuthService authService) {
@@ -52,6 +55,10 @@ public class AuthController {
 
     /**
      * {@code POST /api/v1/auth/login}: verifies credentials and returns a JWT.
+     *
+     * <p><b>Precondition:</b> request passed bean validation; no token is needed.</p>
+     * <p><b>Postcondition:</b> No state changes; wrong credentials give 401 and a deactivated
+     * account gives 403.</p>
      *
      * @param request username and password
      * @return 200 with the token and officer
@@ -65,6 +72,10 @@ public class AuthController {
     /**
      * {@code POST /api/v1/auth/register}: creates an ASSOCIATE account and signs it in.
      *
+     * <p><b>Precondition:</b> request passed bean validation; no token is needed.</p>
+     * <p><b>Postcondition:</b> A new active ASSOCIATE exists and the response carries its token, or
+     * 409 if the username or email is taken.</p>
+     *
      * @param request registration data
      * @return 201 with the token and created officer
      */
@@ -77,6 +88,9 @@ public class AuthController {
 
     /**
      * {@code GET /api/v1/auth/me}: the officer behind the bearer token.
+     *
+     * <p><b>Precondition:</b> The caller has a valid bearer token.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @return 200 with the signed-in officer
      */

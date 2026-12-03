@@ -30,6 +30,11 @@ public record OfficerDTO(
         @Schema(description = "When the account last changed", example = "2026-12-01T14:00:00Z") Instant updatedAt) {
 
     /**
+     * Converts an officer entity to its public representation.
+     *
+     * <p><b>Precondition:</b> officer is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; the DTO never contains the password hash.</p>
+     *
      * @param officer entity to expose
      * @return the DTO, never including the password hash
      */

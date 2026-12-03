@@ -26,6 +26,10 @@ public record ApiResponseDTO<T>(
     /**
      * Builds a successful envelope stamped with the current time.
      *
+     * <p><b>Precondition:</b> message is non-null.</p>
+     * <p><b>Postcondition:</b> Returns a new envelope with success true and the current time; no
+     * other state changes.</p>
+     *
      * @param message message to show to the caller
      * @param data    payload, may be {@code null}
      * @param <T>     payload type

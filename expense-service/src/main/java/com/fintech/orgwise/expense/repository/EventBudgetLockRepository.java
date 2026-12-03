@@ -13,6 +13,10 @@ public interface EventBudgetLockRepository extends JpaRepository<EventBudgetLock
     /**
      * Locks an event's row until the surrounding transaction ends.
      *
+     * <p><b>Precondition:</b> Called inside a transaction.</p>
+     * <p><b>Postcondition:</b> If the row exists, other transactions that lock it wait until this
+     * transaction ends.</p>
+     *
      * @param eventId event ID
      * @return the locked row, if it exists
      */

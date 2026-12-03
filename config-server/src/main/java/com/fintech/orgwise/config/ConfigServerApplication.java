@@ -19,6 +19,9 @@ public class ConfigServerApplication {
     /**
      * Starts the Config Server on port 8888 by default.
      *
+     * <p><b>Precondition:</b> The native search location (config-repo) is readable.</p>
+     * <p><b>Postcondition:</b> The Config Server serves the files in config-repo on port 8888.</p>
+     *
      * @param args command-line arguments
      */
     public static void main(String[] args) {

@@ -9,7 +9,14 @@ import org.springframework.context.annotation.*;
 @Configuration
 public class OpenApiConfiguration {
 
-    /** @return the API description */
+    /**
+     * Describes the expense API for Swagger, with JWT bearer authentication on every operation.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns new OpenAPI metadata; no state changes.</p>
+     *
+     * @return the API description
+     */
     @Bean
     public OpenAPI expenseOpenApi() {
         return new OpenAPI()

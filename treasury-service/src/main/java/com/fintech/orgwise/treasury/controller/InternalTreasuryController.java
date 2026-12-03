@@ -19,6 +19,9 @@ public class InternalTreasuryController {
     private final TransferService transferService;
 
     /**
+     * <p><b>Precondition:</b> transferService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve internal endpoints.</p>
+     *
      * @param transferService ledger queries
      */
     public InternalTreasuryController(TransferService transferService) {
@@ -27,6 +30,10 @@ public class InternalTreasuryController {
 
     /**
      * {@code GET /api/v1/internal/treasury/aggregate}: totals for reporting-service.
+     *
+     * <p><b>Precondition:</b> The caller is another service presenting a valid token; the treasury
+     * account exists.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @return the treasury aggregate
      */

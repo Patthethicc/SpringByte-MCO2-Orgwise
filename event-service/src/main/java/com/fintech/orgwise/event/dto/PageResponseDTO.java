@@ -13,6 +13,15 @@ public record PageResponseDTO<T>(
         @Schema(description = "Total number of matching items", example = "57") long totalElements,
         @Schema(description = "Total number of pages", example = "6") int totalPages
 ) {
+    /**
+     * Converts a Spring Data page to the stable page shape the frontend reads.
+     *
+     * <p><b>Precondition:</b> p is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param p source page
+     * @return the page's content, number, size and totals
+     */
     public static <T> PageResponseDTO<T> from(Page<T> p) {
         return new PageResponseDTO<>(
             p.getContent(),

@@ -17,12 +17,27 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     private final ObjectMapper objectMapper;
 
     /**
+     * <p><b>Precondition:</b> objectMapper is non-null.</p>
+     * <p><b>Postcondition:</b> The handler is ready to write JSON 403 responses.</p>
+     *
      * @param objectMapper JSON writer
      */
     public RestAccessDeniedHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Answers an authenticated request that lacks the required role with a JSON 403 body.
+     *
+     * <p><b>Precondition:</b> The response has not been committed.</p>
+     * <p><b>Postcondition:</b> The response is committed with status 403 and an ErrorResponseDTO
+     * body.</p>
+     *
+     * @param request the rejected request
+     * @param response the response to write
+     * @param ex the authorization failure
+     * @throws IOException if the response body cannot be written
+     */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException ex)
             throws IOException {

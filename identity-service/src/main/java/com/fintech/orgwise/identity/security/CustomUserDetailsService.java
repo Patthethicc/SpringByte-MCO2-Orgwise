@@ -19,6 +19,9 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final OfficerRepository officerRepository;
 
     /**
+     * <p><b>Precondition:</b> officerRepository is non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to load officers for login.</p>
+     *
      * @param officerRepository officer persistence
      */
     public CustomUserDetailsService(OfficerRepository officerRepository) {
@@ -26,6 +29,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     /**
+     * Loads an officer for password checking.
+     *
+     * <p><b>Precondition:</b> username is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes; a deactivated officer is returned as disabled.</p>
+     *
      * @param username login name, any case
      * @return Spring Security user with the officer's role
      * @throws UsernameNotFoundException if no officer has that username

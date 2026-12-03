@@ -35,6 +35,10 @@ public class JwtTokenService {
     private final Duration serviceTokenTtl;
 
     /**
+     * <p><b>Precondition:</b> secret is valid Base64 of at least 32 bytes; serviceTokenTtl is
+     * positive.</p>
+     * <p><b>Postcondition:</b> The service can verify tokens and mint service tokens.</p>
+     *
      * @param secret          Base64-encoded HMAC secret shared by all services
      * @param serviceName     subject used for service tokens
      * @param serviceTokenTtl lifetime of service tokens
@@ -49,6 +53,9 @@ public class JwtTokenService {
 
     /**
      * Parses and verifies a token (signature and expiry).
+     *
+     * <p><b>Precondition:</b> token is a compact JWT without the Bearer prefix.</p>
+     * <p><b>Postcondition:</b> No state changes; the returned role is upper-case without ROLE_.</p>
      *
      * @param token compact JWT without the {@code Bearer } prefix
      * @return the caller
@@ -74,6 +81,10 @@ public class JwtTokenService {
     /**
      * Mints a token for calls that have no user behind them (the reconciliation job).
      *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Returns a signed SERVICE token that expires after the configured
+     * lifetime; no state changes.</p>
+     *
      * @return a compact JWT with subject = service name and role {@link Roles#SERVICE}
      */
     public String generateServiceToken() {
@@ -87,6 +98,15 @@ public class JwtTokenService {
                 .compact();
     }
 
+    /**
+     * Reads the officerId claim, which may arrive as a number or a numeric string.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param value raw claim value
+     * @return the officer ID, or null if missing or not numeric
+     */
     private static Long toLong(Object value) {
         if (value instanceof Number n) {
             return n.longValue();

@@ -15,6 +15,9 @@ public interface TreasuryRepository extends JpaRepository<TreasuryAccount, Long>
     /**
      * Finds the main treasury account (the first one created).
      *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return the main account, if it was bootstrapped
      */
     Optional<TreasuryAccount> findFirstByOrderByIdAsc();
@@ -23,6 +26,10 @@ public interface TreasuryRepository extends JpaRepository<TreasuryAccount, Long>
      * Loads an account with a {@code PESSIMISTIC_WRITE} row lock ({@code SELECT ... FOR UPDATE}),
      * held until the surrounding transaction ends. Every balance change uses this method so
      * concurrent disbursements are serialised and cannot overspend.
+     *
+     * <p><b>Precondition:</b> Called inside a transaction.</p>
+     * <p><b>Postcondition:</b> The account row stays locked until the transaction ends, so
+     * concurrent disbursements wait.</p>
      *
      * @param id account ID
      * @return the locked account

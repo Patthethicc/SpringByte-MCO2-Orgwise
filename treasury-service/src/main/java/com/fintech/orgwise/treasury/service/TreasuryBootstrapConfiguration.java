@@ -19,6 +19,12 @@ public class TreasuryBootstrapConfiguration {
     private static final Logger log = LoggerFactory.getLogger(TreasuryBootstrapConfiguration.class);
 
     /**
+     * Registers the start-up runner that creates the main treasury account.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The returned runner calls bootstrap once the application has
+     * started.</p>
+     *
      * @param repository account persistence
      * @param properties name, opening balance and currency
      * @return runner that seeds the account if none exists
@@ -30,6 +36,10 @@ public class TreasuryBootstrapConfiguration {
 
     /**
      * Seeds the account if the table is empty.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null and the table exists.</p>
+     * <p><b>Postcondition:</b> Exactly one account exists; an existing account and its balance are
+     * never changed.</p>
      *
      * @param repository account persistence
      * @param properties name, opening balance and currency

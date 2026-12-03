@@ -34,12 +34,21 @@ public class ReportController {
 
     private final ReportService reports;
 
-    /** @param reports reads and refreshes report data */
+    /**
+     * <p><b>Precondition:</b> reports is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve report endpoints.</p>
+     *
+     * @param reports reads and refreshes report data
+     */
     public ReportController(ReportService reports) {
         this.reports = reports;
     }
 
     /**
+     * <p><b>Precondition:</b> The caller is an ADMIN, PRESIDENT or FINANCE_HEAD.</p>
+     * <p><b>Postcondition:</b> A fresh summary was saved as a snapshot, or a saved one is returned
+     * marked stale; otherwise 503.</p>
+     *
      * @return organization summary with generation time and staleness
      */
     @GetMapping("/summary")
@@ -50,6 +59,10 @@ public class ReportController {
     }
 
     /**
+     * <p><b>Precondition:</b> The caller is an ADMIN, PRESIDENT or FINANCE_HEAD.</p>
+     * <p><b>Postcondition:</b> A fresh event report was saved as a snapshot, or a saved one is
+     * returned marked stale; an unknown event gives 404.</p>
+     *
      * @param id positive identifier from Event
      * @return the event's financial report with generation time and staleness
      */

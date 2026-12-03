@@ -23,6 +23,11 @@ public record ApiResponseDTO<T>(
         @Schema(description = "Time the response was built", example = "2026-12-02T10:15:30Z") Instant timestamp) {
 
     /**
+     * Builds a success envelope stamped with the current time.
+     *
+     * <p><b>Precondition:</b> message is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param message message to show
      * @param data    payload
      * @param <T>     payload type

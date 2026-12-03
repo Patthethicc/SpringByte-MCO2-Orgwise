@@ -11,11 +11,22 @@ import org.springframework.web.bind.annotation.PathVariable;
         path = "/api/v1/internal/expenses/aggregates", fallbackFactory = ExpenseClientFallbackFactory.class)
 public interface ExpenseClient {
 
-    /** @return the organization's approved and disbursed expense totals */
+    /**
+     * <p><b>Precondition:</b> A token is attached.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
+     * @return the organization's approved and disbursed expense totals
+     */
     @GetMapping
     ExpenseAggregateDTO getAggregate();
 
     /**
+     * <p><b>Precondition:</b> eventId is positive and was confirmed by event-service; a token is
+     * attached.</p>
+     * <p><b>Postcondition:</b> No state changes in either service; failures are translated by the
+     * fallback.</p>
+     *
      * @param eventId positive event ID
      * @return totals for that event, including zero amounts when it has no expenses
      */

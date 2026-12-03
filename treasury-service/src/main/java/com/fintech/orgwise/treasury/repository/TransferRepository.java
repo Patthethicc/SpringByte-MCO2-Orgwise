@@ -21,6 +21,11 @@ import java.util.Optional;
 public interface TransferRepository extends JpaRepository<TransferRecord, Long> {
 
     /**
+     * Finds a transfer by its reference.
+     *
+     * <p><b>Precondition:</b> reference is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param reference transfer reference
      * @return the transfer, if any
      */
@@ -29,6 +34,9 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     /**
      * Loads a transfer with a row lock so saga steps (complete, compensate) for the same
      * transfer cannot run at the same time.
+     *
+     * <p><b>Precondition:</b> Called inside a transaction.</p>
+     * <p><b>Postcondition:</b> The transfer row stays locked until the transaction ends.</p>
      *
      * @param reference transfer reference
      * @return the locked transfer
@@ -40,6 +48,9 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     /**
      * Checks for a transfer that blocks a new disbursement (the "no double disbursement" rule).
      *
+     * <p><b>Precondition:</b> expenseId is non-null and statuses is non-empty.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param expenseId expense ID
      * @param statuses  statuses that count as active
      * @return {@code true} if one exists
@@ -47,6 +58,11 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     boolean existsByExpenseIdAndStatusIn(Long expenseId, Collection<TransferStatus> statuses);
 
     /**
+     * Lists transfers in one status.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status   status filter
      * @param pageable page request
      * @return transfers in that status
@@ -54,6 +70,11 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     Page<TransferRecord> findByStatus(TransferStatus status, Pageable pageable);
 
     /**
+     * Lists the transfers paid to one officer.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param recipientId officer ID of the person who was paid
      * @param pageable    page request
      * @return that officer's transfers
@@ -63,6 +84,9 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     /**
      * Finds transfers stuck in a status since before a cut-off (used by the reconciler).
      *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status status to look for
      * @param cutoff only rows created before this instant
      * @return matching transfers, oldest first
@@ -70,12 +94,22 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     List<TransferRecord> findByStatusAndCreatedAtBeforeOrderByCreatedAtAsc(TransferStatus status, Instant cutoff);
 
     /**
+     * Lists transfers whose expense-side revert is still unconfirmed.
+     *
+     * <p><b>Precondition:</b> status is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status usually {@link TransferStatus#FAILED}
      * @return transfers whose expense-side revert is still unconfirmed
      */
     List<TransferRecord> findByStatusAndRevertPendingTrue(TransferStatus status);
 
     /**
+     * Finds which of the given expenses already have an active transfer.
+     *
+     * <p><b>Precondition:</b> expenseIds and statuses are non-empty.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param expenseIds candidate expense IDs
      * @param statuses   statuses that count as active
      * @return the subset of IDs that already have an active transfer
@@ -85,6 +119,11 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
                                           @Param("statuses") Collection<TransferStatus> statuses);
 
     /**
+     * Sums the amounts of transfers in one status.
+     *
+     * <p><b>Precondition:</b> status is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status status to sum
      * @return total amount of transfers in that status (zero if none)
      */
@@ -92,12 +131,22 @@ public interface TransferRepository extends JpaRepository<TransferRecord, Long> 
     BigDecimal sumAmountByStatus(@Param("status") TransferStatus status);
 
     /**
+     * Counts transfers in one status.
+     *
+     * <p><b>Precondition:</b> status is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param status status to count
      * @return number of transfers in that status
      */
     long countByStatus(TransferStatus status);
 
     /**
+     * Totals completed transfers per event, for reporting-service.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @return completed totals grouped by event, used by reporting-service
      */
     @Query("select new com.fintech.orgwise.treasury.dto.EventDisbursementDTO(t.eventId, sum(t.amount), count(t)) "

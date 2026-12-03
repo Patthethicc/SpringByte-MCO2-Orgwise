@@ -24,6 +24,11 @@ public record TreasuryAccountDTO(
         @Schema(description = "Last change", example = "2026-12-02T10:15:30Z") Instant updatedAt) {
 
     /**
+     * Converts the treasury account to its public view.
+     *
+     * <p><b>Precondition:</b> account is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param account entity to convert
      * @return the DTO
      */

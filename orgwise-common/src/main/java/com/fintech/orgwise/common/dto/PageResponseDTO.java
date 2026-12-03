@@ -28,6 +28,11 @@ public record PageResponseDTO<T>(
     /**
      * Converts a Spring Data page, mapping each element.
      *
+     * <p><b>Precondition:</b> page and mapper are non-null; mapper accepts every element of the
+     * page.</p>
+     * <p><b>Postcondition:</b> Returns a page with the same number, size and totals, and the
+     * content mapped in order.</p>
+     *
      * @param page   source page
      * @param mapper element mapper
      * @param <E>    source element type

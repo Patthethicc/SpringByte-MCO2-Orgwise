@@ -13,6 +13,10 @@ public class RouteConfiguration {
      * Builds the public routes. The load balancer resolves each service ID using discovery.
      * The path and query that reach the service are the ones received by the gateway.
      *
+     * <p><b>Precondition:</b> builder is non-null; each target service is registered in Eureka.</p>
+     * <p><b>Postcondition:</b> Each public /api/v1 prefix is routed to exactly one service through
+     * the load balancer, with path and query unchanged.</p>
+     *
      * @param builder gateway route builder supplied by Spring
      * @return public service routes
      */

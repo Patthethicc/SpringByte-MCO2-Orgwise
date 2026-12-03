@@ -25,6 +25,9 @@ public class ExpenseQueryService {
     private final ExpenseRepository expenses;
 
     /**
+     * <p><b>Precondition:</b> expenses is non-null.</p>
+     * <p><b>Postcondition:</b> The service is ready to answer queries.</p>
+     *
      * @param expenses expense storage
      */
     public ExpenseQueryService(ExpenseRepository expenses) {
@@ -33,6 +36,9 @@ public class ExpenseQueryService {
 
     /**
      * Associates see only their own requests. Reviewers see only their current queue.
+     *
+     * <p><b>Precondition:</b> caller is authenticated.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param caller authenticated caller
      * @param page zero-based page
@@ -45,6 +51,8 @@ public class ExpenseQueryService {
      * @param from first creation date
      * @param to last creation date
      * @return a page, newest first
+     * @throws IllegalArgumentException if page, size or the date range is invalid
+     * @throws AccessDeniedException if the role cannot search expenses
      */
     public PageResponseDTO<ExpenseResponseDTO> search(JwtPrincipal caller, int page, int size, ExpenseType type,
             Long eventId, String requester, ExpenseStatus status, ExpenseLevel level, LocalDate from, LocalDate to) {
@@ -70,7 +78,14 @@ public class ExpenseQueryService {
                 ExpenseResponseDTO::from);
     }
 
-    /** @return organization-wide totals */
+    /**
+     * Computes organization-wide totals for reporting.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return organization-wide totals
+     */
     public ExpenseAggregateDTO totals() {
         return new ExpenseAggregateDTO(expenses.sumAllRequested(),
                 expenses.sumByStatuses(APPROVED_OR_PAID),
@@ -81,7 +96,15 @@ public class ExpenseQueryService {
                 expenses.sumByLevel(ExpenseLevel.MAJOR));
     }
 
-    /** @param eventId event ID @return totals for that event */
+    /**
+     * Computes one event's totals for reporting.
+     *
+     * <p><b>Precondition:</b> eventId is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param eventId event ID
+     * @return totals for that event
+     */
     public EventExpenseAggregateDTO eventTotals(Long eventId) {
         return new EventExpenseAggregateDTO(eventId, reserved(eventId),
                 expenses.sumRequestedByEvent(eventId),
@@ -89,23 +112,56 @@ public class ExpenseQueryService {
                 expenses.sumByEventAndStatuses(eventId, List.of(ExpenseStatus.DISBURSED)));
     }
 
-    /** @param eventId event ID @return reserved budget */
+    /**
+     * Returns the budget an event's non-rejected event expenses reserve, drafts included.
+     *
+     * <p><b>Precondition:</b> eventId is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param eventId event ID
+     * @return reserved budget
+     */
     public BigDecimal reserved(Long eventId) {
         return expenses.sumBudgetReservedByEvent(eventId, null);
     }
 
-    /** @param eventId event ID @return whether any expense references it */
+    /**
+     * Checks whether any expense references an event.
+     *
+     * <p><b>Precondition:</b> eventId is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param eventId event ID
+     * @return whether any expense references it
+     */
     public boolean existsForEvent(Long eventId) {
         return expenses.existsByEventId(eventId);
     }
 
-    /** @param id expense ID @return the internal view */
+    /**
+     * Returns the internal view of one expense.
+     *
+     * <p><b>Precondition:</b> id is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param id expense ID
+     * @return the internal view
+     * @throws ResourceNotFoundException if no expense has that ID
+     */
     public ExpenseSnapshotDTO snapshot(Long id) {
         return expenses.findById(id).map(ExpenseSnapshotDTO::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense request not found"));
     }
 
-    /** @param status status to match @return internal views, oldest first */
+    /**
+     * Lists the internal views of expenses with one status, oldest first.
+     *
+     * <p><b>Precondition:</b> status is non-null.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param status status to match
+     * @return internal views, oldest first
+     */
     public List<ExpenseSnapshotDTO> snapshotsByStatus(ExpenseStatus status) {
         return expenses.findByStatusOrderByCreatedAtAsc(status).stream().map(ExpenseSnapshotDTO::from).toList();
     }

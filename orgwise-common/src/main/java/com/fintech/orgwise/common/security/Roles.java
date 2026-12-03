@@ -19,6 +19,12 @@ public final class Roles {
     /** Internal token minted by a service for background work (no officer behind it). */
     public static final String SERVICE = "SERVICE";
 
+    /**
+     * Prevents instantiation of this constants holder.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Never called.</p>
+     */
     private Roles() {
     }
 }

@@ -37,6 +37,9 @@ public class InternalOfficerController {
     private final OfficerService officerService;
 
     /**
+     * <p><b>Precondition:</b> officerService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve internal officer lookups.</p>
+     *
      * @param officerService officer directory
      */
     public InternalOfficerController(OfficerService officerService) {
@@ -45,6 +48,10 @@ public class InternalOfficerController {
 
     /**
      * {@code GET /api/v1/internal/officers/{username}}: officer snapshot by login name.
+     *
+     * <p><b>Precondition:</b> The caller is another service presenting a valid user or SERVICE
+     * token.</p>
+     * <p><b>Postcondition:</b> No state changes; an unknown username results in 404.</p>
      *
      * @param username login name
      * @return 200 with the officer
@@ -57,6 +64,10 @@ public class InternalOfficerController {
 
     /**
      * {@code GET /api/v1/internal/officers/by-id/{id}}: officer snapshot by ID.
+     *
+     * <p><b>Precondition:</b> The caller is another service presenting a valid user or SERVICE
+     * token.</p>
+     * <p><b>Postcondition:</b> No state changes; an unknown ID results in 404.</p>
      *
      * @param id officer ID
      * @return 200 with the officer

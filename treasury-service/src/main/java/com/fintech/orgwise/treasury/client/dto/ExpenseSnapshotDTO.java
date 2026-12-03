@@ -36,12 +36,24 @@ public record ExpenseSnapshotDTO(
     /** Expense status after a successful disbursement. */
     public static final String STATUS_DISBURSED = "DISBURSED";
 
-    /** @return {@code true} if the expense is ready to be paid */
+    /**
+     * Tells whether the expense is ready to be paid.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return {@code true} if the expense is ready to be paid
+     */
     public boolean isApproved() {
         return STATUS_APPROVED.equalsIgnoreCase(status);
     }
 
     /**
+     * Tells whether this exact transfer paid the expense; used by the reconciler.
+     *
+     * <p><b>Precondition:</b> None; a null reference returns false.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param reference a transfer reference
      * @return {@code true} if the expense is {@code DISBURSED} by exactly that transfer
      */

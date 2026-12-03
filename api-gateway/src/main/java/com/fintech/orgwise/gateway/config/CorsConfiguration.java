@@ -19,6 +19,11 @@ public class CorsConfiguration {
      * Creates a filter for API requests. Spring handles matching preflights before JWT
      * validation and rejects cross-origin requests outside the configured allowlist.
      *
+     * <p><b>Precondition:</b> orgwise.gateway.cors.allowed-origins lists at least one absolute
+     * origin.</p>
+     * <p><b>Postcondition:</b> Only the listed origins may call {@code /api/v1/**} from a browser,
+     * with the listed methods and headers.</p>
+     *
      * @param allowedOrigins comma-separated list of SPA origins, including scheme and port
      * @return CORS filter limited to API paths
      */

@@ -12,6 +12,12 @@ import org.springframework.web.bind.annotation.*;
 public class GlobalExceptionHandler extends com.fintech.orgwise.common.exception.GlobalExceptionHandler {
 
     /**
+     * Maps a lock or optimistic-version conflict to 409 so the caller can retry.
+     *
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 409 error body; the losing transaction was
+     * rolled back.</p>
+     *
      * @param ex      lock or version failure
      * @param request current request
      * @return 409 when another request changed the row first
@@ -24,6 +30,10 @@ public class GlobalExceptionHandler extends com.fintech.orgwise.common.exception
 
     /**
      * Keeps the framework's own status (for example 405) instead of turning it into a 500.
+     *
+     * <p><b>Precondition:</b> ex and request are non-null; no more specific handler matched.</p>
+     * <p><b>Postcondition:</b> The caller receives the framework's own status when it has one,
+     * otherwise a 500 with no internal details.</p>
      *
      * @param ex      unhandled exception
      * @param request current request

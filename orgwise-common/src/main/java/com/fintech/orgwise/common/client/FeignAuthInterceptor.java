@@ -31,6 +31,11 @@ public class FeignAuthInterceptor implements RequestInterceptor {
     private final String serviceName;
 
     /**
+     * <p><b>Precondition:</b> jwtUtil is non-null; serviceName is the calling service's application
+     * name.</p>
+     * <p><b>Postcondition:</b> The interceptor is ready to add an Authorization header to Feign
+     * requests.</p>
+     *
      * @param jwtUtil     mints a service token when no user token is available
      * @param serviceName this service's name, used as the service-token subject
      */
@@ -40,6 +45,17 @@ public class FeignAuthInterceptor implements RequestInterceptor {
         this.serviceName = serviceName;
     }
 
+    /**
+     * Adds the Authorization header to an outgoing Feign request, forwarding the caller's bearer
+     * token when there is one and otherwise minting a short-lived service token.
+     *
+     * <p><b>Precondition:</b> template is non-null; for forwarding, the circuit breaker runs on the
+     * request thread.</p>
+     * <p><b>Postcondition:</b> The request carries exactly one Authorization header; an existing
+     * header is left unchanged.</p>
+     *
+     * @param template the outgoing request being built
+     */
     @Override
     public void apply(RequestTemplate template) {
         if (template.headers().containsKey(HttpHeaders.AUTHORIZATION)) {
@@ -53,6 +69,14 @@ public class FeignAuthInterceptor implements RequestInterceptor {
         }
     }
 
+    /**
+     * Reads the Authorization header of the HTTP request being served on this thread, if any.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return the raw header value, or null outside a servlet request or when the header is absent
+     */
     private static String currentAuthorizationHeader() {
         RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
         if (attributes instanceof ServletRequestAttributes servlet) {

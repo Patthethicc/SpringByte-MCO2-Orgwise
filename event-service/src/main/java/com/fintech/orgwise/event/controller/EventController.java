@@ -28,10 +28,29 @@ public class EventController {
 
     private final EventService service;
 
+    /**
+     * Creates the controller.
+     *
+     * <p><b>Precondition:</b> service is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve event endpoints.</p>
+     *
+     * @param service event application service
+     */
     public EventController(EventService service) {
         this.service = service;
     }
 
+    /**
+     * GET /api/v1/events: returns one page of events.
+     *
+     * <p><b>Precondition:</b> The caller has a valid bearer token.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @param page zero-based page number
+     * @param size page size, 1 to 100
+     * @return the page of events in the success envelope
+     * @throws IllegalArgumentException if page or size is out of range (400)
+     */
     @GetMapping
     @Operation(summary = "List events", description = "Paginated event list. Page is zero-based; size is 1 to 100.")
     public ApiResponseDTO<PageResponseDTO<EventDTO>> list(
@@ -47,12 +66,30 @@ public class EventController {
         );
     }
 
+    /**
+     * GET /api/v1/events/{id}: returns one event.
+     *
+     * <p><b>Precondition:</b> The caller has a valid bearer token.</p>
+     * <p><b>Postcondition:</b> No state changes; an unknown ID results in 404.</p>
+     *
+     * @param id event ID
+     * @return the event in the success envelope
+     */
     @GetMapping("/{id}")
     @Operation(summary = "Get one event")
     public ApiResponseDTO<EventDTO> get(@PathVariable Long id) {
         return ApiResponseDTO.ok("Event retrieved.", service.get(id));
     }
 
+    /**
+     * POST /api/v1/events: creates an event with its planned budget.
+     *
+     * <p><b>Precondition:</b> The caller is a PRESIDENT or ADMIN; input passed bean validation.</p>
+     * <p><b>Postcondition:</b> A new event exists with the given planned budget.</p>
+     *
+     * @param input validated event data; any ID is ignored
+     * @return the created event in the success envelope, with status 201
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('PRESIDENT','ADMIN')")
@@ -61,6 +98,17 @@ public class EventController {
         return ApiResponseDTO.ok("Event created.", service.create(input));
     }
 
+    /**
+     * PUT /api/v1/events/{id}: replaces an event's details and planned budget.
+     *
+     * <p><b>Precondition:</b> The caller is a PRESIDENT or ADMIN; input passed bean validation.</p>
+     * <p><b>Postcondition:</b> The event holds the new values, unless the budget would drop below
+     * current reservations (409) or expense-service is unavailable for that check (503).</p>
+     *
+     * @param id event ID
+     * @param input validated event data
+     * @return the updated event in the success envelope
+     */
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('PRESIDENT','ADMIN')")
     @Operation(summary = "Update an event", description = "President or admin only. Budget cannot drop below reserved expenses.")
@@ -71,6 +119,15 @@ public class EventController {
         return ApiResponseDTO.ok("Event updated.", service.update(id, input));
     }
 
+    /**
+     * DELETE /api/v1/events/{id}: deletes an event that has no expense requests.
+     *
+     * <p><b>Precondition:</b> The caller is a PRESIDENT or ADMIN.</p>
+     * <p><b>Postcondition:</b> The event is gone, unless expense requests reference it (409) or
+     * expense-service is unavailable (503).</p>
+     *
+     * @param id event ID
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('PRESIDENT','ADMIN')")

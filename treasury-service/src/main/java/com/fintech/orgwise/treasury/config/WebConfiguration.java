@@ -14,6 +14,11 @@ public class WebConfiguration {
     public static final int MAX_PAGE_SIZE = 100;
 
     /**
+     * Limits the page size clients may request from the ledger endpoints.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> Requests get at most 100 items per page and 20 by default.</p>
+     *
      * @return customizer capping page sizes at {@value #MAX_PAGE_SIZE} and defaulting to 20
      */
     @Bean

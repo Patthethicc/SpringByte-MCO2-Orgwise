@@ -53,6 +53,9 @@ public class AdminOfficerController {
     private final OfficerService officerService;
 
     /**
+     * <p><b>Precondition:</b> officerService is non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve admin officer endpoints.</p>
+     *
      * @param officerService officer directory
      */
     public AdminOfficerController(OfficerService officerService) {
@@ -61,6 +64,10 @@ public class AdminOfficerController {
 
     /**
      * {@code GET /api/v1/admin/officers}: paginated directory with optional filters.
+     *
+     * <p><b>Precondition:</b> The caller is an authenticated ADMIN; role, if given, names a valid
+     * role.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
      *
      * @param search case-insensitive fragment of username, name or email
      * @param role   role filter
@@ -83,6 +90,9 @@ public class AdminOfficerController {
     /**
      * {@code GET /api/v1/admin/officers/{id}}: one officer.
      *
+     * <p><b>Precondition:</b> The caller is an authenticated ADMIN.</p>
+     * <p><b>Postcondition:</b> No state changes; an unknown ID results in 404.</p>
+     *
      * @param id officer ID
      * @return 200 with the officer
      */
@@ -94,6 +104,11 @@ public class AdminOfficerController {
 
     /**
      * {@code POST /api/v1/admin/officers}: creates an officer with an explicit role.
+     *
+     * <p><b>Precondition:</b> The caller is an authenticated ADMIN; request passed bean
+     * validation.</p>
+     * <p><b>Postcondition:</b> A new active officer with the requested role exists, or 409 if the
+     * username or email is taken.</p>
      *
      * @param request officer data
      * @return 201 with the created officer
@@ -107,6 +122,11 @@ public class AdminOfficerController {
 
     /**
      * {@code PATCH /api/v1/admin/officers/{id}/role}: changes an officer's role.
+     *
+     * <p><b>Precondition:</b> The caller is an authenticated ADMIN; request passed bean
+     * validation.</p>
+     * <p><b>Postcondition:</b> The officer has the new role, unless that would remove the caller's
+     * own admin role or the last active admin (409).</p>
      *
      * @param id      officer ID
      * @param request new role
@@ -122,6 +142,11 @@ public class AdminOfficerController {
 
     /**
      * {@code PATCH /api/v1/admin/officers/{id}/status}: activates or deactivates an officer.
+     *
+     * <p><b>Precondition:</b> The caller is an authenticated ADMIN; request passed bean
+     * validation.</p>
+     * <p><b>Postcondition:</b> The officer has the requested active state, unless the caller would
+     * lock themselves out or remove the last active admin (409).</p>
      *
      * @param id      officer ID
      * @param request desired active state

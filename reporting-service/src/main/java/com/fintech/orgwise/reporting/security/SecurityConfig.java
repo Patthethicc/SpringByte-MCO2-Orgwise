@@ -23,6 +23,10 @@ public class SecurityConfig {
     /**
      * Authorizes both report reads before the controller can contact a source or read a snapshot.
      *
+     * <p><b>Precondition:</b> All arguments are non-null.</p>
+     * <p><b>Postcondition:</b> GET /api/v1/reports/** needs ADMIN, PRESIDENT or FINANCE_HEAD;
+     * health and API docs are public; everything else is denied.</p>
+     *
      * @param http Spring Security builder
      * @param jwtFilter common filter for the caller's bearer token
      * @param entryPoint standard JSON response for unauthenticated requests
@@ -53,6 +57,9 @@ public class SecurityConfig {
     /**
      * Keeps the common JWT filter inside Spring Security's filter chain.
      *
+     * <p><b>Precondition:</b> jwtFilter is non-null.</p>
+     * <p><b>Postcondition:</b> The filter runs only inside the security chain.</p>
+     *
      * @param jwtFilter filter registered in the security chain
      * @return disabled standalone servlet registration
      */
@@ -63,7 +70,12 @@ public class SecurityConfig {
         return registration;
     }
 
-    /** @return empty user store for JWT-only access */
+    /**
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No form or basic login is possible.</p>
+     *
+     * @return empty user store for JWT-only access
+     */
     @Bean
     public UserDetailsService noUsers() {
         return new InMemoryUserDetailsManager();

@@ -12,11 +12,21 @@ public class EventBudgetLock {
     @Id
     public Long eventId;
 
-    /** Required by JPA. */
+    /**
+     * Required by JPA.
+     *
+     * <p><b>Precondition:</b> Called only by JPA when loading a row.</p>
+     * <p><b>Postcondition:</b> An empty instance exists for JPA to populate.</p>
+     */
     protected EventBudgetLock() {
     }
 
     /**
+     * Creates the lock row for one event.
+     *
+     * <p><b>Precondition:</b> eventId is non-null.</p>
+     * <p><b>Postcondition:</b> An unsaved lock row for the event exists.</p>
+     *
      * @param eventId event this row serializes
      */
     public EventBudgetLock(Long eventId) {

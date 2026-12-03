@@ -16,6 +16,9 @@ public class EventBudgetGuard {
     private final TransactionTemplate newTransaction;
 
     /**
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The guard can create lock rows in their own transactions.</p>
+     *
      * @param locks        lock rows
      * @param transactions transaction manager
      */
@@ -28,6 +31,10 @@ public class EventBudgetGuard {
     /**
      * Locks the event until the current transaction ends. A missing row is first created in its
      * own transaction, so two first-time callers cannot abort each other's work.
+     *
+     * <p><b>Precondition:</b> Called inside a READ_COMMITTED transaction; eventId is non-null.</p>
+     * <p><b>Postcondition:</b> The event's lock row exists and is held until the caller's
+     * transaction ends.</p>
      *
      * @param eventId event ID
      */

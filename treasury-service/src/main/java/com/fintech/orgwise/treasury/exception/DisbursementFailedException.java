@@ -12,6 +12,10 @@ public class DisbursementFailedException extends RuntimeException {
     private final HttpStatus status;
 
     /**
+     * <p><b>Precondition:</b> The saga was compensated: the balance was refunded and the transfer
+     * is FAILED.</p>
+     * <p><b>Postcondition:</b> The exception carries the message, reference, status and cause.</p>
+     *
      * @param message   explanation for the client
      * @param reference reference of the FAILED transfer
      * @param status    HTTP status to return (503 for outages, 409 for rejections)
@@ -23,12 +27,26 @@ public class DisbursementFailedException extends RuntimeException {
         this.status = status;
     }
 
-    /** @return reference of the compensated transfer */
+    /**
+     * Returns the reference of the FAILED transfer.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return reference of the compensated transfer
+     */
     public String getReference() {
         return reference;
     }
 
-    /** @return HTTP status to send back */
+    /**
+     * Returns the HTTP status to send back.
+     *
+     * <p><b>Precondition:</b> None.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
+     * @return HTTP status to send back
+     */
     public HttpStatus getStatus() {
         return status;
     }

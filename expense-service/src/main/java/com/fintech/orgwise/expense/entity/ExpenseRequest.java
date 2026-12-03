@@ -74,13 +74,23 @@ public class ExpenseRequest {
     @Version
     public long version;
 
-    /** Sets both timestamps before the first insert. */
+    /**
+     * Sets both timestamps before the first insert.
+     *
+     * <p><b>Precondition:</b> Called by JPA before the first insert.</p>
+     * <p><b>Postcondition:</b> createdAt and updatedAt are both now.</p>
+     */
     @PrePersist
     public void onCreate() {
         createdAt = updatedAt = LocalDateTime.now();
     }
 
-    /** Refreshes the update timestamp. */
+    /**
+     * Refreshes the update timestamp.
+     *
+     * <p><b>Precondition:</b> Called by JPA before each update.</p>
+     * <p><b>Postcondition:</b> updatedAt is now.</p>
+     */
     @PreUpdate
     public void onUpdate() {
         updatedAt = LocalDateTime.now();

@@ -30,6 +30,9 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 404 error body with the exception message.</p>
+     *
      * @param ex      missing resource
      * @param request current request
      * @return 404
@@ -41,6 +44,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 409 error body with the broken rule.</p>
+     *
      * @param ex      broken business rule
      * @param request current request
      * @return 409
@@ -52,6 +58,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null; the operation failed closed and changed
+     * nothing.</p>
+     * <p><b>Postcondition:</b> The caller receives a 503 error body explaining what is
+     * unavailable.</p>
+     *
      * @param ex      dependency outage after the request failed closed
      * @param request current request
      * @return 503
@@ -65,6 +76,10 @@ public class GlobalExceptionHandler {
     /**
      * Handles a unique-constraint race that slipped past the service-layer pre-check.
      *
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The violation is logged at WARN and the caller receives a generic
+     * 409 with no SQL details.</p>
+     *
      * @param ex      database integrity failure
      * @param request current request
      * @return 409 without leaking SQL details
@@ -77,6 +92,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 400 whose details map holds the first message
+     * for each invalid field.</p>
+     *
      * @param ex      bean-validation failure
      * @param request current request
      * @return 400 with one entry per invalid field
@@ -91,6 +110,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex is one of the mapped bad-input exceptions; request is
+     * non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 400 with a message naming the malformed body
+     * or parameter.</p>
+     *
      * @param ex      unreadable body, bad parameter type or bad argument
      * @param request current request
      * @return 400
@@ -107,6 +131,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 404 with a generic message.</p>
+     *
      * @param ex      unknown URL
      * @param request current request
      * @return 404
@@ -118,6 +145,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null; the caller is authenticated.</p>
+     * <p><b>Postcondition:</b> The caller receives a 403 error body.</p>
+     *
      * @param ex      authorisation failure from {@code @PreAuthorize} or the service layer
      * @param request current request
      * @return 403
@@ -131,6 +161,9 @@ public class GlobalExceptionHandler {
     /**
      * Covers bad credentials, disabled accounts and a missing principal.
      *
+     * <p><b>Precondition:</b> ex and request are non-null.</p>
+     * <p><b>Postcondition:</b> The caller receives a 401 error body.</p>
+     *
      * @param ex      authentication failure
      * @param request current request
      * @return 401
@@ -142,6 +175,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * <p><b>Precondition:</b> ex and request are non-null; no more specific handler matched.</p>
+     * <p><b>Postcondition:</b> The stack trace is logged at ERROR and the caller receives a 500
+     * with no internal details.</p>
+     *
      * @param ex      anything unexpected
      * @param request current request
      * @return 500 without internal details
@@ -154,6 +191,10 @@ public class GlobalExceptionHandler {
 
     /**
      * Builds the standard error response.
+     *
+     * <p><b>Precondition:</b> status, message and request are non-null.</p>
+     * <p><b>Postcondition:</b> Returns a response with the given status and a body stamped with the
+     * current time and request path.</p>
      *
      * @param status  HTTP status
      * @param message message for the caller

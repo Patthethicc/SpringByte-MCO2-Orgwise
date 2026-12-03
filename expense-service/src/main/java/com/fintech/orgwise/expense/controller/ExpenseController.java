@@ -47,6 +47,10 @@ public class ExpenseController {
 
     /**
      * Creates the controller.
+     *
+     * <p><b>Precondition:</b> Both arguments are non-null.</p>
+     * <p><b>Postcondition:</b> The controller is ready to serve expense endpoints.</p>
+     *
      * @param expenses expense service or storage
      * @param queries read service
      */
@@ -56,6 +60,13 @@ public class ExpenseController {
     }
 
     /**
+     * POST /api/v1/expenses: creates a draft. An event expense reserves its event's budget
+     * immediately.
+     *
+     * <p><b>Precondition:</b> The caller is an active ASSOCIATE; dto passed bean validation.</p>
+     * <p><b>Postcondition:</b> A DRAFT owned by the caller exists, or nothing changes (409 over
+     * budget, 503 if event-service is down).</p>
+     *
      * @param caller authenticated caller
      * @param dto request body
      * @return 201 with the new draft
@@ -70,6 +81,13 @@ public class ExpenseController {
     }
 
     /**
+     * PUT /api/v1/expenses/{id}: replaces the values of one of the caller's drafts.
+     *
+     * <p><b>Precondition:</b> The caller is an ASSOCIATE who owns the draft; dto passed bean
+     * validation.</p>
+     * <p><b>Postcondition:</b> The draft holds the new values and its reservation still fits the
+     * event budget, or nothing changes.</p>
+     *
      * @param caller authenticated caller
      * @param id expense ID
      * @param dto request body
@@ -84,6 +102,13 @@ public class ExpenseController {
     }
 
     /**
+     * DELETE /api/v1/expenses/{id}: deletes one of the caller's drafts and releases its
+     * reservation.
+     *
+     * <p><b>Precondition:</b> The caller is an ASSOCIATE who owns the draft.</p>
+     * <p><b>Postcondition:</b> The draft is gone; a request that is no longer a draft is refused
+     * with 409.</p>
+     *
      * @param caller authenticated caller
      * @param id expense ID
      * @return an empty success envelope
@@ -97,6 +122,12 @@ public class ExpenseController {
     }
 
     /**
+     * POST /api/v1/expenses/{id}/submit: sends a draft to the finance head.
+     *
+     * <p><b>Precondition:</b> The caller is an ASSOCIATE who owns the draft.</p>
+     * <p><b>Postcondition:</b> The request is PENDING_FINANCE_APPROVAL with its stages set, and an
+     * event expense still fits its budget.</p>
+     *
      * @param caller authenticated caller
      * @param id expense ID
      * @return the submitted request
@@ -109,6 +140,12 @@ public class ExpenseController {
     }
 
     /**
+     * GET /api/v1/expenses/{id}: returns one of the caller's own requests.
+     *
+     * <p><b>Precondition:</b> The caller is an ASSOCIATE.</p>
+     * <p><b>Postcondition:</b> No state changes; other officers' requests are reported as not
+     * found.</p>
+     *
      * @param caller authenticated caller
      * @param id expense ID
      * @return the caller's own request
@@ -121,6 +158,13 @@ public class ExpenseController {
     }
 
     /**
+     * GET /api/v1/expenses: searches requests. Associates see their own; reviewers see only their
+     * current queue.
+     *
+     * <p><b>Precondition:</b> The caller is an ASSOCIATE or a reviewer; page is at least 0 and size
+     * is 1 to 100.</p>
+     * <p><b>Postcondition:</b> No state changes.</p>
+     *
      * @param caller authenticated caller
      * @param page zero-based page
      * @param size page size, 1 to 100
@@ -152,6 +196,13 @@ public class ExpenseController {
     }
 
     /**
+     * POST /api/v1/expenses/{id}/decision: approves or rejects the request at the caller's stage.
+     *
+     * <p><b>Precondition:</b> The caller is the active reviewer for the request's current stage and
+     * did not request it; dto passed bean validation.</p>
+     * <p><b>Postcondition:</b> The stage is recorded with the caller, time and comment, and the
+     * request moves to its next status; a rejection is final.</p>
+     *
      * @param caller authenticated caller
      * @param id expense ID
      * @param dto request body
